@@ -1,7 +1,8 @@
-const { eq, inArray } = require('drizzle-orm')
+const { eq, and, inArray, like, asc, desc, sql } = require('drizzle-orm')
 const db = require('../db')
 const { books, bookAuthors, bookGenres, authors, genres } = require('../db/schema')
 const openLibraryService = require('./openLibraryService')
+const { getBookRating } = require('./reviewsService')
 
 const bookWithRelations = {
   bookAuthors: { with: { author: true } },
@@ -20,6 +21,7 @@ function toBookDto(book) {
     coverUrl: book.coverUrl,
     authors: (book.bookAuthors || []).map((ba) => ba.author),
     genres: (book.bookGenres || []).map((bg) => bg.genre),
+    averageRating: book.avgRating != null ? Math.round(Number(book.avgRating) * 100) / 100 : null,
   }
 }
 
@@ -44,14 +46,68 @@ async function checkGenresExist(genreIds) {
   }
 }
 
-async function listBooks() {
-  const rows = await db.query.books.findMany({ with: bookWithRelations })
-  return rows.map(toBookDto)
+// lista paginada com filtros e ordenação
+async function listBooks(query) {
+  const { page, limit, q, genreId, authorId, minRating, sort } = query
+
+  // média de classificações de cada livro, usada no filtro e na ordenação
+  // os nomes de tabela e colunas são estáticos, escritos de propósito com aliases
+  const avgRating = sql`(select avg(r.rating) from reviews r where r.book_id = books.id)`
+
+  const conditions = []
+  if (q) conditions.push(like(books.title, `%${q}%`))
+  if (genreId) {
+    conditions.push(sql`exists (select 1 from book_genres bg where bg.book_id = books.id and bg.genre_id = ${genreId})`)
+  }
+  if (authorId) {
+    conditions.push(sql`exists (select 1 from book_authors ba where ba.book_id = books.id and ba.author_id = ${authorId})`)
+  }
+  if (minRating !== undefined) conditions.push(sql`(${avgRating}) >= ${minRating}`)
+  const where = conditions.length > 0 ? and(...conditions) : undefined
+
+  const totalRows = await db.select({ total: sql`count(*)` }).from(books).where(where)
+  const total = Number(totalRows[0].total)
+
+  let orderBy
+  if (sort === 'title') orderBy = asc(books.title)
+  else if (sort === 'year') orderBy = desc(books.publicationYear)
+  else if (sort === 'rating') orderBy = sql`avg_rating desc`
+  else orderBy = desc(books.createdAt)
+
+  const rows = await db
+    .select({ book: books, avgRating: avgRating.as('avg_rating') })
+    .from(books)
+    .where(where)
+    .orderBy(orderBy)
+    .limit(limit)
+    .offset((page - 1) * limit)
+
+  const ids = rows.map((r) => r.book.id)
+  const authorsRows = ids.length > 0
+    ? await db.query.bookAuthors.findMany({ where: inArray(bookAuthors.bookId, ids), with: { author: true } })
+    : []
+  const genresRows = ids.length > 0
+    ? await db.query.bookGenres.findMany({ where: inArray(bookGenres.bookId, ids), with: { genre: true } })
+    : []
+
+  const data = rows.map((r) => toBookDto({
+    ...r.book,
+    bookAuthors: authorsRows.filter((ba) => ba.bookId === r.book.id),
+    bookGenres: genresRows.filter((bg) => bg.bookId === r.book.id),
+    avgRating: r.avgRating,
+  }))
+
+  return { data, page, limit, total, totalPages: Math.ceil(total / limit) }
 }
 
 async function getBookById(id) {
   const book = await db.query.books.findFirst({ where: eq(books.id, id), with: bookWithRelations })
-  return book ? toBookDto(book) : null
+  if (!book) return null
+  const dto = toBookDto(book)
+  const rating = await getBookRating(id)
+  dto.averageRating = rating.average
+  dto.reviewCount = rating.total
+  return dto
 }
 
 async function createBook(data) {

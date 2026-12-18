@@ -38,9 +38,34 @@ function validateFields(body) {
   return null
 }
 
+// GET /api/books com paginação, filtros e ordenação via query params
 async function list(req, res) {
-  const books = await booksService.listBooks()
-  res.json(books)
+  const q = req.query
+  const page = Math.max(1, Number.parseInt(q.page, 10) || 1)
+  const limit = Math.min(50, Math.max(1, Number.parseInt(q.limit, 10) || 10))
+  const sort = ['title', 'year', 'rating', 'newest'].includes(q.sort) ? q.sort : 'newest'
+  const genreId = q.genreId !== undefined ? Number(q.genreId) : undefined
+  const authorId = q.authorId !== undefined ? Number(q.authorId) : undefined
+  const minRating = q.minRating !== undefined ? Number(q.minRating) : undefined
+  if (genreId !== undefined && (!Number.isInteger(genreId) || genreId <= 0)) {
+    return res.status(400).json({ message: 'genreId inválido' })
+  }
+  if (authorId !== undefined && (!Number.isInteger(authorId) || authorId <= 0)) {
+    return res.status(400).json({ message: 'authorId inválido' })
+  }
+  if (minRating !== undefined && (!Number.isFinite(minRating) || minRating < 1 || minRating > 5)) {
+    return res.status(400).json({ message: 'minRating deve estar entre 1 e 5' })
+  }
+  const result = await booksService.listBooks({
+    page,
+    limit,
+    q: typeof q.q === 'string' ? q.q.trim() : undefined,
+    genreId,
+    authorId,
+    minRating,
+    sort,
+  })
+  res.json(result)
 }
 
 // GET /api/books/search?q=... procura na Open Library

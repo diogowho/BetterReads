@@ -224,12 +224,35 @@ const spec = {
     },
     '/api/books': {
       get: {
-        summary: 'Lista todos os livros com autores e géneros',
+        summary: 'Lista livros com paginação, filtros e ordenação',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', default: 1 } },
+          { name: 'limit', in: 'query', schema: { type: 'integer', default: 10, maximum: 50 } },
+          { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Pesquisa por título' },
+          { name: 'genreId', in: 'query', schema: { type: 'integer' }, description: 'Filtra por género' },
+          { name: 'authorId', in: 'query', schema: { type: 'integer' }, description: 'Filtra por autor' },
+          { name: 'minRating', in: 'query', schema: { type: 'number' }, description: 'Classificação média mínima (1 a 5)' },
+          { name: 'sort', in: 'query', schema: { type: 'string', enum: ['title', 'year', 'rating', 'newest'], default: 'newest' } },
+        ],
         responses: {
           200: {
-            description: 'Lista de livros',
-            content: { 'application/json': { schema: { type: 'array', items: bookSchema } } },
+            description: 'Página de livros',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    data: { type: 'array', items: bookSchema },
+                    page: { type: 'integer' },
+                    limit: { type: 'integer' },
+                    total: { type: 'integer' },
+                    totalPages: { type: 'integer' },
+                  },
+                },
+              },
+            },
           },
+          400: { description: 'Parâmetros inválidos' },
         },
       },
       post: {
