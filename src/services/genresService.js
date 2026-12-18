@@ -11,7 +11,7 @@ async function getGenreById(id) {
   return rows[0] || null
 }
 
-// devolve erro 409 se já existir um género com o mesmo nome
+// o nome do género é único
 async function checkDuplicateName(name, ignoreId) {
   const rows = await db.select().from(genres).where(eq(genres.name, name))
   const duplicate = rows.find((g) => g.id !== ignoreId)

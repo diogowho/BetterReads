@@ -1,6 +1,7 @@
 const { eq, inArray } = require('drizzle-orm')
 const db = require('../db')
 const { books, bookAuthors, bookGenres, authors, genres } = require('../db/schema')
+const openLibraryService = require('./openLibraryService')
 
 const bookWithRelations = {
   bookAuthors: { with: { author: true } },
@@ -114,9 +115,40 @@ async function updateBook(id, data) {
   return getBookById(id)
 }
 
+// serviço composto: vai buscar o livro à Open Library pelo ISBN,
+// cria os autores que ainda não existem localmente e guarda o livro na BD
+async function importBook(isbn, genreIds) {
+  const data = await openLibraryService.fetchBookByIsbn(isbn)
+  const authorIds = []
+  for (const name of data.authorNames) {
+    const existing = await db.select().from(authors).where(eq(authors.name, name))
+    if (existing.length > 0) {
+      authorIds.push(existing[0].id)
+    } else {
+      const result = await db.insert(authors).values({ name })
+      authorIds.push(Number(result[0].insertId))
+    }
+  }
+  if (authorIds.length === 0) {
+    const err = new Error('A Open Library não devolveu autores para este ISBN')
+    err.status = 422
+    throw err
+  }
+  return createBook({
+    title: data.title,
+    isbn,
+    publicationYear: data.firstPublishYear,
+    pages: data.numberOfPages,
+    synopsis: data.description,
+    coverUrl: data.coverUrl,
+    authorIds,
+    genreIds,
+  })
+}
+
 async function deleteBook(id) {
   // as linhas das tabelas intermédias são apagadas em cascata
   await db.delete(books).where(eq(books.id, id))
 }
 
-module.exports = { listBooks, getBookById, createBook, updateBook, deleteBook }
+module.exports = { listBooks, getBookById, createBook, updateBook, deleteBook, importBook }

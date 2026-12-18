@@ -11,7 +11,7 @@ function validateName(name) {
   return null
 }
 
-// converte o parâmetro de rota :id para número, devolve null se for inválido
+// converte o parâmetro de rota :id para número
 function parseId(raw) {
   const id = Number(raw)
   if (!Number.isInteger(id) || id <= 0) return null

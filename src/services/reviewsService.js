@@ -2,7 +2,7 @@ const { eq, and, sql } = require('drizzle-orm')
 const db = require('../db')
 const { reviews, books } = require('../db/schema')
 
-// devolve a crítica no formato da API, com o autor sem dados sensíveis
+// formato da API, sem dados sensíveis do utilizador
 function toReviewDto(review) {
   return {
     id: review.id,

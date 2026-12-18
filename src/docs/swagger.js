@@ -245,6 +245,55 @@ const spec = {
         },
       },
     },
+    '/api/books/search': {
+      get: {
+        summary: 'Procura livros na Open Library (API externa)',
+        parameters: [
+          {
+            name: 'q',
+            in: 'query',
+            required: true,
+            schema: { type: 'string' },
+            description: 'Texto de pesquisa',
+          },
+        ],
+        responses: {
+          200: { description: 'Resultados da Open Library' },
+          400: { description: 'Parâmetro q em falta' },
+          502: { description: 'Erro ao contactar a API externa' },
+        },
+      },
+    },
+    '/api/books/import': {
+      post: {
+        summary: 'Importa um livro da Open Library pelo ISBN, com capa (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['isbn'],
+                properties: {
+                  isbn: { type: 'string', example: '9789897160000' },
+                  genreIds: { type: 'array', items: { type: 'integer' }, example: [1] },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Livro importado', content: { 'application/json': { schema: bookSchema } } },
+          400: { description: 'ISBN inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          404: { description: 'Livro não encontrado na Open Library' },
+          409: { description: 'ISBN já está registado' },
+          502: { description: 'Erro ao contactar a API externa' },
+        },
+      },
+    },
     '/api/books/{id}': {
       get: {
         summary: 'Obtém um livro pelo id com autores e géneros',

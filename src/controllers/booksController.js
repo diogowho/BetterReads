@@ -1,6 +1,7 @@
 const booksService = require('../services/booksService')
+const openLibraryService = require('../services/openLibraryService')
 
-// converte o parâmetro de rota :id para número, devolve null se for inválido
+// converte o parâmetro de rota :id para número
 function parseId(raw) {
   const id = Number(raw)
   if (!Number.isInteger(id) || id <= 0) return null
@@ -40,6 +41,26 @@ function validateFields(body) {
 async function list(req, res) {
   const books = await booksService.listBooks()
   res.json(books)
+}
+
+// GET /api/books/search?q=... procura na Open Library
+async function search(req, res) {
+  const q = (req.query.q || '').toString().trim()
+  if (!q) return res.status(400).json({ message: 'O parâmetro q é obrigatório' })
+  res.json(await openLibraryService.searchBooks(q))
+}
+
+// POST /api/books/import importa um livro da Open Library pelo ISBN (apenas admin)
+async function importBook(req, res) {
+  const body = req.body || {}
+  if (typeof body.isbn !== 'string' || !/^[0-9Xx-]+$/.test(body.isbn.trim()) || body.isbn.trim().length > 20) {
+    return res.status(400).json({ message: 'ISBN inválido' })
+  }
+  const error = validateFields(body)
+  if (error) return res.status(400).json({ message: error })
+  const isbn = body.isbn.trim().replace(/[-\s]/g, '')
+  const book = await booksService.importBook(isbn, body.genreIds || [])
+  res.status(201).json(book)
 }
 
 async function getById(req, res) {
@@ -97,4 +118,4 @@ async function remove(req, res) {
   res.status(204).send()
 }
 
-module.exports = { list, getById, create, update, remove }
+module.exports = { list, search, importBook, getById, create, update, remove }
