@@ -24,6 +24,43 @@ const genreSchema = {
   },
 }
 
+const bookSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer', example: 1 },
+    title: { type: 'string', example: 'Ensaio sobre a Cegueira' },
+    isbn: { type: 'string', example: '9789897160000' },
+    publicationYear: { type: 'integer', example: 1995 },
+    pages: { type: 'integer', example: 352 },
+    synopsis: { type: 'string', example: 'Um homem fica cego sem explicação...' },
+    coverUrl: { type: 'string', example: 'https://capas.exemplo.pt/ensaio.jpg' },
+    authors: { type: 'array', items: authorSchema },
+    genres: { type: 'array', items: genreSchema },
+  },
+}
+
+const bookBody = {
+  required: true,
+  content: {
+    'application/json': {
+      schema: {
+        type: 'object',
+        required: ['title', 'isbn', 'authorIds'],
+        properties: {
+          title: { type: 'string', example: 'Ensaio sobre a Cegueira' },
+          isbn: { type: 'string', example: '9789897160000' },
+          publicationYear: { type: 'integer', example: 1995 },
+          pages: { type: 'integer', example: 352 },
+          synopsis: { type: 'string' },
+          coverUrl: { type: 'string', example: 'https://capas.exemplo.pt/ensaio.jpg' },
+          authorIds: { type: 'array', items: { type: 'integer' }, example: [1] },
+          genreIds: { type: 'array', items: { type: 'integer' }, example: [1] },
+        },
+      },
+    },
+  },
+}
+
 const nameBody = {
   required: true,
   content: {
@@ -153,6 +190,66 @@ const spec = {
           401: { description: 'Token em falta ou inválido' },
           403: { description: 'Apenas administradores' },
           404: { description: 'Género não encontrado' },
+        },
+      },
+    },
+    '/api/books': {
+      get: {
+        summary: 'Lista todos os livros com autores e géneros',
+        responses: {
+          200: {
+            description: 'Lista de livros',
+            content: { 'application/json': { schema: { type: 'array', items: bookSchema } } },
+          },
+        },
+      },
+      post: {
+        summary: 'Cria um novo livro (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        requestBody: bookBody,
+        responses: {
+          201: { description: 'Livro criado', content: { 'application/json': { schema: bookSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          409: { description: 'ISBN já está registado' },
+        },
+      },
+    },
+    '/api/books/{id}': {
+      get: {
+        summary: 'Obtém um livro pelo id com autores e géneros',
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Livro encontrado', content: { 'application/json': { schema: bookSchema } } },
+          400: { description: 'ID inválido' },
+          404: { description: 'Livro não encontrado' },
+        },
+      },
+      put: {
+        summary: 'Atualiza um livro (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: bookBody,
+        responses: {
+          200: { description: 'Livro atualizado', content: { 'application/json': { schema: bookSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          404: { description: 'Livro não encontrado' },
+          409: { description: 'ISBN já está registado' },
+        },
+      },
+      delete: {
+        summary: 'Remove um livro (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Livro removido' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          404: { description: 'Livro não encontrado' },
         },
       },
     },

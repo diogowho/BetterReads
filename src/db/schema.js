@@ -1,4 +1,5 @@
-const { mysqlTable, int, varchar, timestamp, mysqlEnum } = require('drizzle-orm/mysql-core')
+const { mysqlTable, int, varchar, text, timestamp, mysqlEnum, primaryKey } = require('drizzle-orm/mysql-core')
+const { relations } = require('drizzle-orm')
 
 // tabela dos autores
 const authors = mysqlTable('authors', {
@@ -12,6 +13,49 @@ const genres = mysqlTable('genres', {
   name: varchar('name', { length: 255 }).notNull().unique(),
 })
 
+// tabela dos livros, ligado a autores e géneros por tabelas intermédias
+const books = mysqlTable('books', {
+  id: int('id').autoincrement().primaryKey(),
+  title: varchar('title', { length: 255 }).notNull(),
+  isbn: varchar('isbn', { length: 20 }).notNull().unique(),
+  publicationYear: int('publication_year'),
+  pages: int('pages'),
+  synopsis: text('synopsis'),
+  coverUrl: varchar('cover_url', { length: 500 }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// tabela intermédia livros/autores (um livro pode ter vários autores)
+const bookAuthors = mysqlTable('book_authors', {
+  bookId: int('book_id').notNull().references(() => books.id, { onDelete: 'cascade' }),
+  authorId: int('author_id').notNull().references(() => authors.id, { onDelete: 'cascade' }),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.bookId, t.authorId] }),
+}))
+
+// tabela intermédia livros/géneros
+const bookGenres = mysqlTable('book_genres', {
+  bookId: int('book_id').notNull().references(() => books.id, { onDelete: 'cascade' }),
+  genreId: int('genre_id').notNull().references(() => genres.id, { onDelete: 'cascade' }),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.bookId, t.genreId] }),
+}))
+
+const booksRelations = relations(books, ({ many }) => ({
+  bookAuthors: many(bookAuthors),
+  bookGenres: many(bookGenres),
+}))
+
+const bookAuthorsRelations = relations(bookAuthors, ({ one }) => ({
+  book: one(books, { fields: [bookAuthors.bookId], references: [books.id] }),
+  author: one(authors, { fields: [bookAuthors.authorId], references: [authors.id] }),
+}))
+
+const bookGenresRelations = relations(bookGenres, ({ one }) => ({
+  book: one(books, { fields: [bookGenres.bookId], references: [books.id] }),
+  genre: one(genres, { fields: [bookGenres.genreId], references: [genres.id] }),
+}))
+
 // tabela dos utilizadores, o role pode ser leitor ou admin
 const users = mysqlTable('users', {
   id: int('id').autoincrement().primaryKey(),
@@ -22,4 +66,4 @@ const users = mysqlTable('users', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
-module.exports = { authors, genres, users }
+module.exports = { authors, genres, users, books, bookAuthors, bookGenres, booksRelations, bookAuthorsRelations, bookGenresRelations }
