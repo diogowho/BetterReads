@@ -37,6 +37,57 @@ const spec = {
     description: 'API REST do clube de leitura BetterReads',
   },
   paths: {
+    '/api/auth/register': {
+      post: {
+        summary: 'Regista um novo utilizador',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'email', 'password'],
+                properties: {
+                  name: { type: 'string', example: 'Diogo Castro' },
+                  email: { type: 'string', example: 'betterreads@diogocastro.net' },
+                  password: { type: 'string', example: 'segredo123' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Utilizador registado' },
+          400: { description: 'Dados inválidos' },
+          409: { description: 'Email já está registado' },
+        },
+      },
+    },
+    '/api/auth/login': {
+      post: {
+        summary: 'Faz login e devolve um token JWT',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['email', 'password'],
+                properties: {
+                  email: { type: 'string', example: 'betterreads@diogocastro.net' },
+                  password: { type: 'string', example: 'segredo123' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Login com sucesso, devolve o token' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Credenciais inválidas' },
+        },
+      },
+    },
     '/api/authors': {
       get: {
         summary: 'Lista todos os autores',
