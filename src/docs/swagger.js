@@ -61,6 +61,35 @@ const bookBody = {
   },
 }
 
+const reviewSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer', example: 1 },
+    bookId: { type: 'integer', example: 1 },
+    rating: { type: 'integer', example: 5 },
+    text: { type: 'string', example: 'Um livro marcante, recomendo.' },
+    createdAt: { type: 'string', format: 'date-time' },
+    user: { type: 'object', properties: { id: { type: 'integer' }, name: { type: 'string', example: 'Diogo Castro' } } },
+  },
+}
+
+const reviewBody = {
+  required: true,
+  content: {
+    'application/json': {
+      schema: {
+        type: 'object',
+        required: ['bookId', 'rating'],
+        properties: {
+          bookId: { type: 'integer', example: 1 },
+          rating: { type: 'integer', minimum: 1, maximum: 5, example: 5 },
+          text: { type: 'string', example: 'Um livro marcante, recomendo.' },
+        },
+      },
+    },
+  },
+}
+
 const nameBody = {
   required: true,
   content: {
@@ -250,6 +279,82 @@ const spec = {
           401: { description: 'Token em falta ou inválido' },
           403: { description: 'Apenas administradores' },
           404: { description: 'Livro não encontrado' },
+        },
+      },
+    },
+    '/api/books/{id}/reviews': {
+      get: {
+        summary: 'Lista as críticas de um livro',
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Lista de críticas', content: { 'application/json': { schema: { type: 'array', items: reviewSchema } } } },
+          400: { description: 'ID inválido' },
+          404: { description: 'Livro não encontrado' },
+        },
+      },
+    },
+    '/api/books/{id}/rating': {
+      get: {
+        summary: 'Devolve a classificação média de um livro',
+        parameters: [idParam],
+        responses: {
+          200: {
+            description: 'Classificação média e número de críticas',
+            content: { 'application/json': { schema: { type: 'object', properties: { bookId: { type: 'integer' }, average: { type: 'number', nullable: true, example: 4.5 }, total: { type: 'integer', example: 2 } } } } },
+          },
+          400: { description: 'ID inválido' },
+          404: { description: 'Livro não encontrado' },
+        },
+      },
+    },
+    '/api/reviews': {
+      post: {
+        summary: 'Escreve uma crítica para um livro',
+        security: [{ bearerAuth: [] }],
+        requestBody: reviewBody,
+        responses: {
+          201: { description: 'Crítica criada', content: { 'application/json': { schema: reviewSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          404: { description: 'Livro não encontrado' },
+          409: { description: 'Já escreveste uma crítica para este livro' },
+        },
+      },
+    },
+    '/api/reviews/me': {
+      get: {
+        summary: 'Lista as minhas críticas',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'As minhas críticas', content: { 'application/json': { schema: { type: 'array', items: reviewSchema } } } },
+          401: { description: 'Token em falta ou inválido' },
+        },
+      },
+    },
+    '/api/reviews/{id}': {
+      put: {
+        summary: 'Edita a minha crítica (ou qualquer uma, se for admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: reviewBody,
+        responses: {
+          200: { description: 'Crítica atualizada', content: { 'application/json': { schema: reviewSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só podes editar as tuas críticas' },
+          404: { description: 'Crítica não encontrada' },
+        },
+      },
+      delete: {
+        summary: 'Apaga a minha crítica (ou qualquer uma, se for admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Crítica apagada' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só podes apagar as tuas críticas' },
+          404: { description: 'Crítica não encontrada' },
         },
       },
     },

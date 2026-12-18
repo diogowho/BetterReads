@@ -1,4 +1,4 @@
-const { mysqlTable, int, varchar, text, timestamp, mysqlEnum, primaryKey } = require('drizzle-orm/mysql-core')
+const { mysqlTable, int, varchar, text, timestamp, mysqlEnum, primaryKey, unique } = require('drizzle-orm/mysql-core')
 const { relations } = require('drizzle-orm')
 
 // tabela dos autores
@@ -56,6 +56,23 @@ const bookGenresRelations = relations(bookGenres, ({ one }) => ({
   genre: one(genres, { fields: [bookGenres.genreId], references: [genres.id] }),
 }))
 
+// tabela das críticas, um utilizador só pode criticar o mesmo livro uma vez
+const reviews = mysqlTable('reviews', {
+  id: int('id').autoincrement().primaryKey(),
+  userId: int('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  bookId: int('book_id').notNull().references(() => books.id, { onDelete: 'cascade' }),
+  rating: int('rating').notNull(),
+  text: text('text'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+}, (t) => ({
+  uniqueUserBook: unique('reviews_user_book_unique').on(t.userId, t.bookId),
+}))
+
+const reviewsRelations = relations(reviews, ({ one }) => ({
+  user: one(users, { fields: [reviews.userId], references: [users.id] }),
+  book: one(books, { fields: [reviews.bookId], references: [books.id] }),
+}))
+
 // tabela dos utilizadores, o role pode ser leitor ou admin
 const users = mysqlTable('users', {
   id: int('id').autoincrement().primaryKey(),
@@ -66,4 +83,4 @@ const users = mysqlTable('users', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
-module.exports = { authors, genres, users, books, bookAuthors, bookGenres, booksRelations, bookAuthorsRelations, bookGenresRelations }
+module.exports = { authors, genres, users, books, bookAuthors, bookGenres, booksRelations, bookAuthorsRelations, bookGenresRelations, reviews, reviewsRelations }
