@@ -16,6 +16,14 @@ const authorSchema = {
   },
 }
 
+const genreSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer', example: 1 },
+    name: { type: 'string', example: 'Romance' },
+  },
+}
+
 const nameBody = {
   required: true,
   content: {
@@ -85,6 +93,66 @@ const spec = {
           200: { description: 'Login com sucesso, devolve o token' },
           400: { description: 'Dados inválidos' },
           401: { description: 'Credenciais inválidas' },
+        },
+      },
+    },
+    '/api/genres': {
+      get: {
+        summary: 'Lista todos os géneros',
+        responses: {
+          200: {
+            description: 'Lista de géneros',
+            content: { 'application/json': { schema: { type: 'array', items: genreSchema } } },
+          },
+        },
+      },
+      post: {
+        summary: 'Cria um novo género (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        requestBody: nameBody,
+        responses: {
+          201: { description: 'Género criado', content: { 'application/json': { schema: genreSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          409: { description: 'Género já existe' },
+        },
+      },
+    },
+    '/api/genres/{id}': {
+      get: {
+        summary: 'Obtém um género pelo id',
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Género encontrado', content: { 'application/json': { schema: genreSchema } } },
+          400: { description: 'ID inválido' },
+          404: { description: 'Género não encontrado' },
+        },
+      },
+      put: {
+        summary: 'Atualiza um género (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: nameBody,
+        responses: {
+          200: { description: 'Género atualizado', content: { 'application/json': { schema: genreSchema } } },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          404: { description: 'Género não encontrado' },
+          409: { description: 'Género já existe' },
+        },
+      },
+      delete: {
+        summary: 'Remove um género (apenas admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Género removido' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
+          404: { description: 'Género não encontrado' },
         },
       },
     },
