@@ -99,11 +99,14 @@ const spec = {
         },
       },
       post: {
-        summary: 'Cria um novo autor',
+        summary: 'Cria um novo autor (apenas admin)',
+        security: [{ bearerAuth: [] }],
         requestBody: nameBody,
         responses: {
           201: { description: 'Autor criado', content: { 'application/json': { schema: authorSchema } } },
           400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
         },
       },
     },
@@ -118,24 +121,35 @@ const spec = {
         },
       },
       put: {
-        summary: 'Atualiza um autor',
+        summary: 'Atualiza um autor (apenas admin)',
+        security: [{ bearerAuth: [] }],
         parameters: [idParam],
         requestBody: nameBody,
         responses: {
           200: { description: 'Autor atualizado', content: { 'application/json': { schema: authorSchema } } },
           400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
           404: { description: 'Autor não encontrado' },
         },
       },
       delete: {
-        summary: 'Remove um autor',
+        summary: 'Remove um autor (apenas admin)',
+        security: [{ bearerAuth: [] }],
         parameters: [idParam],
         responses: {
           204: { description: 'Autor removido' },
           400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Apenas administradores' },
           404: { description: 'Autor não encontrado' },
         },
       },
+    },
+  },
+  components: {
+    securitySchemes: {
+      bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
     },
   },
 }
