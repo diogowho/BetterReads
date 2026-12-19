@@ -36,6 +36,13 @@
       "when": 1797855958708,
       "tag": "0004_happy_sprite",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1797857458647,
+      "tag": "0005_colossal_karen_page",
+      "breakpoints": true
     }
   ]
 }

@@ -430,6 +430,106 @@ const spec = {
         },
       },
     },
+    '/api/shelves/me': {
+      get: {
+        summary: 'A minha estante pessoal',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'status', in: 'query', schema: { type: 'string', enum: ['quero_ler', 'a_ler', 'lido'] }, description: 'Filtra por estado' },
+        ],
+        responses: {
+          200: { description: 'Entradas da estante com o livro' },
+          400: { description: 'status inválido' },
+          401: { description: 'Token em falta ou inválido' },
+        },
+      },
+    },
+    '/api/shelves/{bookId}': {
+      put: {
+        summary: 'Marca um livro na minha estante (cria ou atualiza)',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'bookId', in: 'path', required: true, schema: { type: 'integer' } }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['status'], properties: { status: { type: 'string', enum: ['quero_ler', 'a_ler', 'lido'], example: 'a_ler' } } } } },
+        },
+        responses: {
+          200: { description: 'Estado atualizado na estante' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          404: { description: 'Livro não encontrado' },
+        },
+      },
+      delete: {
+        summary: 'Tira um livro da minha estante',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'bookId', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          204: { description: 'Removido da estante' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          404: { description: 'O livro não está na estante' },
+        },
+      },
+    },
+    '/api/lists': {
+      post: {
+        summary: 'Cria uma lista personalizada',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: { name: { type: 'string', example: 'Favoritos de 2026' } } } } },
+        },
+        responses: {
+          201: { description: 'Lista criada' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          409: { description: 'Já tens uma lista com este nome' },
+        },
+      },
+    },
+    '/api/lists/me': {
+      get: {
+        summary: 'As minhas listas com os respetivos livros',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'As minhas listas' },
+          401: { description: 'Token em falta ou inválido' },
+        },
+      },
+    },
+    '/api/lists/{id}': {
+      delete: {
+        summary: 'Apaga uma das minhas listas',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Lista apagada' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só podes apagar as tuas listas' },
+          404: { description: 'Lista não encontrada' },
+        },
+      },
+    },
+    '/api/lists/{id}/books': {
+      put: {
+        summary: 'Substitui os livros da minha lista',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['bookIds'], properties: { bookIds: { type: 'array', items: { type: 'integer' }, example: [1, 2] } } } } },
+        },
+        responses: {
+          200: { description: 'Lista atualizada com os livros' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só podes editar as tuas listas' },
+          404: { description: 'Lista não encontrada' },
+        },
+      },
+    },
     '/api/authors': {
       get: {
         summary: 'Lista todos os autores',
