@@ -7,6 +7,7 @@ const router = express.Router()
 // leitura é pública
 router.get('/', controller.list)
 router.get('/:id', controller.getById)
+router.get('/:id/messages', authenticate, controller.messages)
 
 // criar, entrar, sair e agendar precisam de autenticação
 router.post('/', authenticate, controller.create)

@@ -587,6 +587,20 @@ const spec = {
         },
       },
     },
+    '/api/clubs/{id}/messages': {
+      get: {
+        summary: 'Histórico do chat do clube (só membros)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Últimas 50 mensagens por ordem cronológica' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só membros do clube' },
+          404: { description: 'Clube não encontrado' },
+        },
+      },
+    },
     '/api/clubs/{id}/join': {
       post: {
         summary: 'Entra num clube',

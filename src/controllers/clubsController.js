@@ -119,4 +119,11 @@ async function removeSession(req, res) {
   res.status(204).send()
 }
 
-module.exports = { list, getById, create, update, remove, join, leave, setBook, addSession, removeSession }
+// GET /api/clubs/:id/messages
+async function messages(req, res) {
+  const id = parseId(req.params.id)
+  if (!id) return res.status(400).json({ message: 'ID inválido' })
+  res.json(await clubsService.getMessages(id, req.user.id))
+}
+
+module.exports = { list, getById, create, update, remove, join, leave, setBook, addSession, removeSession, messages }

@@ -160,6 +160,20 @@ const clubSessionsRelations = relations(clubSessions, ({ one }) => ({
   book: one(books, { fields: [clubSessions.bookId], references: [books.id] }),
 }))
 
+// mensagens do chat de cada clube
+const clubMessages = mysqlTable('club_messages', {
+  id: int('id').autoincrement().primaryKey(),
+  clubId: int('club_id').notNull().references(() => clubs.id, { onDelete: 'cascade' }),
+  userId: int('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  text: text('text').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+const clubMessagesRelations = relations(clubMessages, ({ one }) => ({
+  club: one(clubs, { fields: [clubMessages.clubId], references: [clubs.id] }),
+  user: one(users, { fields: [clubMessages.userId], references: [users.id] }),
+}))
+
 // tabela dos utilizadores, o role pode ser leitor ou admin
 const users = mysqlTable('users', {
   id: int('id').autoincrement().primaryKey(),
@@ -170,4 +184,4 @@ const users = mysqlTable('users', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
-module.exports = { authors, genres, users, books, bookAuthors, bookGenres, booksRelations, bookAuthorsRelations, bookGenresRelations, reviews, reviewsRelations, shelves, shelvesRelations, lists, listsRelations, listBooks, listBooksRelations, clubs, clubsRelations, clubMembers, clubMembersRelations, clubSessions, clubSessionsRelations }
+module.exports = { authors, genres, users, books, bookAuthors, bookGenres, booksRelations, bookAuthorsRelations, bookGenresRelations, reviews, reviewsRelations, shelves, shelvesRelations, lists, listsRelations, listBooks, listBooksRelations, clubs, clubsRelations, clubMembers, clubMembersRelations, clubSessions, clubSessionsRelations, clubMessages, clubMessagesRelations }

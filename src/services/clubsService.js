@@ -1,6 +1,6 @@
 const { eq, and } = require('drizzle-orm')
 const db = require('../db')
-const { clubs, clubMembers, clubSessions, books } = require('../db/schema')
+const { clubs, clubMembers, clubSessions, clubMessages, books } = require('../db/schema')
 
 const clubWithRelations = {
   owner: true,
@@ -191,4 +191,50 @@ async function deleteSession(clubId, sessionId, userId, isAdmin) {
   await db.delete(clubSessions).where(eq(clubSessions.id, sessionId))
 }
 
-module.exports = { createClub, listClubs, getClubById, joinClub, leaveClub, updateClub, deleteClub, setCurrentBook, addSession, deleteSession }
+async function assertMember(clubId, userId) {
+  const rows = await db
+    .select()
+    .from(clubMembers)
+    .where(and(eq(clubMembers.clubId, clubId), eq(clubMembers.userId, userId)))
+  if (rows.length === 0) {
+    const err = new Error('Só membros do clube podem enviar mensagens')
+    err.status = 403
+    throw err
+  }
+}
+
+function toMessageDto(m) {
+  return {
+    id: m.id,
+    clubId: m.clubId,
+    text: m.text,
+    createdAt: m.createdAt,
+    user: m.user ? { id: m.user.id, name: m.user.name } : null,
+  }
+}
+
+async function addMessage(clubId, userId, text) {
+  await getClubOr404(clubId)
+  await assertMember(clubId, userId)
+  const result = await db.insert(clubMessages).values({ clubId, userId, text })
+  const message = await db.query.clubMessages.findFirst({
+    where: eq(clubMessages.id, Number(result[0].insertId)),
+    with: { user: true },
+  })
+  return toMessageDto(message)
+}
+
+// histórico do chat, do mais recente para o mais antigo, limitado a 50
+async function getMessages(clubId, userId) {
+  await getClubOr404(clubId)
+  await assertMember(clubId, userId)
+  const rows = await db.query.clubMessages.findMany({
+    where: eq(clubMessages.clubId, clubId),
+    with: { user: true },
+    orderBy: (m, { desc }) => [desc(m.createdAt)],
+    limit: 50,
+  })
+  return rows.reverse().map(toMessageDto)
+}
+
+module.exports = { createClub, listClubs, getClubById, joinClub, leaveClub, updateClub, deleteClub, setCurrentBook, addSession, deleteSession, addMessage, getMessages }
