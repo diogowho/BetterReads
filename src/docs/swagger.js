@@ -530,6 +530,140 @@ const spec = {
         },
       },
     },
+    '/api/clubs': {
+      get: {
+        summary: 'Lista todos os clubes de leitura',
+        responses: { 200: { description: 'Lista de clubes' } },
+      },
+      post: {
+        summary: 'Cria um clube de leitura (o criador fica dono e membro)',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['name'], properties: { name: { type: 'string', example: 'Clube dos Leitores' }, description: { type: 'string' } } } } },
+        },
+        responses: {
+          201: { description: 'Clube criado' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+        },
+      },
+    },
+    '/api/clubs/{id}': {
+      get: {
+        summary: 'Detalhes de um clube com membros, livro atual e sessões',
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Clube encontrado' },
+          400: { description: 'ID inválido' },
+          404: { description: 'Clube não encontrado' },
+        },
+      },
+      put: {
+        summary: 'Atualiza um clube (dono ou admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          content: { 'application/json': { schema: { type: 'object', properties: { name: { type: 'string' }, description: { type: 'string' }, currentBookId: { type: 'integer', nullable: true } } } } },
+        },
+        responses: {
+          200: { description: 'Clube atualizado' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só o dono ou um admin' },
+          404: { description: 'Clube não encontrado' },
+        },
+      },
+      delete: {
+        summary: 'Apaga um clube (dono ou admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Clube apagado' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só o dono ou um admin' },
+          404: { description: 'Clube não encontrado' },
+        },
+      },
+    },
+    '/api/clubs/{id}/join': {
+      post: {
+        summary: 'Entra num clube',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          200: { description: 'Clube com o novo membro' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          404: { description: 'Clube não encontrado' },
+          409: { description: 'Já és membro deste clube' },
+        },
+      },
+    },
+    '/api/clubs/{id}/leave': {
+      post: {
+        summary: 'Sai de um clube',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        responses: {
+          204: { description: 'Saíste do clube' },
+          400: { description: 'O dono não pode sair do próprio clube' },
+          401: { description: 'Token em falta ou inválido' },
+          404: { description: 'Não és membro deste clube' },
+        },
+      },
+    },
+    '/api/clubs/{id}/book': {
+      put: {
+        summary: 'Define o livro em discussão do clube (dono ou admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['bookId'], properties: { bookId: { type: 'integer', example: 1 } } } } },
+        },
+        responses: {
+          200: { description: 'Livro em discussão atualizado' },
+          400: { description: 'bookId inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só o dono ou um admin' },
+          404: { description: 'Clube ou livro não encontrado' },
+        },
+      },
+    },
+    '/api/clubs/{id}/sessions': {
+      post: {
+        summary: 'Agenda uma sessão de leitura (dono ou admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam],
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: { type: 'object', required: ['sessionDate'], properties: { sessionDate: { type: 'string', format: 'date-time', example: '2027-01-10T18:00:00' }, bookId: { type: 'integer', example: 1 } } } } },
+        },
+        responses: {
+          201: { description: 'Sessão agendada' },
+          400: { description: 'Dados inválidos' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só o dono ou um admin' },
+          404: { description: 'Clube ou livro não encontrado' },
+        },
+      },
+    },
+    '/api/clubs/{id}/sessions/{sessionId}': {
+      delete: {
+        summary: 'Apaga uma sessão agendada (dono ou admin)',
+        security: [{ bearerAuth: [] }],
+        parameters: [idParam, { name: 'sessionId', in: 'path', required: true, schema: { type: 'integer' } }],
+        responses: {
+          204: { description: 'Sessão apagada' },
+          400: { description: 'ID inválido' },
+          401: { description: 'Token em falta ou inválido' },
+          403: { description: 'Só o dono ou um admin' },
+          404: { description: 'Sessão não encontrada' },
+        },
+      },
+    },
     '/api/authors': {
       get: {
         summary: 'Lista todos os autores',
