@@ -1,0 +1,12 @@
+<%- include('partials/header') %>
+<h1>Entrar</h1>
+<% if (erro) { %><p class="erro"><%= erro %></p><% } %>
+<form id="auth-form" data-endpoint="/api/auth/login" data-then="/api/auth/login">
+  <label>Email <input type="email" name="email" required></label>
+  <label>Palavra-passe <input type="password" name="password" required></label>
+  <button class="btn" type="submit">Entrar</button>
+</form>
+<p class="muted"><a href="/api/auth/google">Entrar com Google</a></p>
+<p>Ainda não tens conta? <a href="/registo">Cria uma aqui</a>.</p>
+<script src="/js/auth.js"></script>
+<%- include('partials/footer') %>

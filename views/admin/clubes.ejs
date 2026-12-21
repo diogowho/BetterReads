@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<h1>Gerir clubes</h1>
+<table class="tabela">
+  <thead><tr><th>Nome</th><th>Dono</th><th>Membros</th><th></th></tr></thead>
+  <tbody>
+    <% clubes.forEach((c) => { %>
+      <tr>
+        <td><a href="/clubes/<%= c.id %>"><%= c.name %></a></td>
+        <td><%= c.owner ? c.owner.name : '-' %></td>
+        <td><%= c.memberCount %></td>
+        <td><button class="btn small" data-del-club="<%= c.id %>">Apagar</button></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

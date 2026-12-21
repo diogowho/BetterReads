@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1><%= book ? 'Editar livro' : 'Novo livro' %></h1>
+<form id="form-livro" <%= book ? `data-id="${book.id}"` : '' %>>
+  <label>Título <input type="text" name="title" value="<%= book ? book.title : '' %>" required></label>
+  <label>ISBN <input type="text" name="isbn" value="<%= book ? book.isbn : '' %>" required></label>
+  <label>Ano de publicação <input type="number" name="publicationYear" value="<%= book && book.publicationYear ? book.publicationYear : '' %>"></label>
+  <label>Páginas <input type="number" name="pages" value="<%= book && book.pages ? book.pages : '' %>"></label>
+  <label>Sinopse <textarea name="synopsis" rows="4"><%= book && book.synopsis ? book.synopsis : '' %></textarea></label>
+  <label>URL da capa <input type="text" name="coverUrl" value="<%= book && book.coverUrl ? book.coverUrl : '' %>"></label>
+  <label>Autores
+    <select name="authorIds" multiple required>
+      <% autores.forEach((a) => { %>
+        <option value="<%= a.id %>" <%= book && book.authors.some((x) => x.id === a.id) ? 'selected' : '' %>><%= a.name %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Géneros
+    <select name="genreIds" multiple>
+      <% generos.forEach((g) => { %>
+        <option value="<%= g.id %>" <%= book && book.genres.some((x) => x.id === g.id) ? 'selected' : '' %>><%= g.name %></option>
+      <% }) %>
+    </select>
+  </label>
+  <button class="btn" type="submit"><%= book ? 'Guardar alterações' : 'Criar livro' %></button>
+</form>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

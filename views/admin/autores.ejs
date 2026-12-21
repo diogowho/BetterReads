@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<h1>Gerir autores</h1>
+<form id="form-autor">
+  <input type="text" name="name" placeholder="Nome do novo autor" required>
+  <button class="btn" type="submit">Adicionar</button>
+</form>
+<table class="tabela">
+  <thead><tr><th>ID</th><th>Nome</th><th></th></tr></thead>
+  <tbody>
+    <% autores.forEach((a) => { %>
+      <tr><td><%= a.id %></td><td><%= a.name %></td><td><button class="btn small" data-del-autor="<%= a.id %>">Apagar</button></td></tr>
+    <% }) %>
+  </tbody>
+</table>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

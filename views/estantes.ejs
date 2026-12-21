@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<h1>A minha estante</h1>
+<% [['quero_ler', 'Quero ler'], ['a_ler', 'A ler'], ['lido', 'Lido']].forEach(([estado, label]) => { %>
+  <h2><%= label %> (<%= porEstado[estado].length %>)</h2>
+  <% if (porEstado[estado].length === 0) { %><p class="muted">Vazio.</p><% } %>
+  <div class="grid">
+    <% porEstado[estado].forEach((livro) => { %>
+      <div class="card">
+        <a href="/livros/<%= livro.id %>"><img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>"></a>
+        <div class="card-body">
+          <h3><a href="/livros/<%= livro.id %>"><%= livro.title %></a></h3>
+          <button class="btn small" data-remove="<%= livro.id %>">Remover da estante</button>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% }) %>
+
+<h2>As minhas listas</h2>
+<form id="nova-lista">
+  <input type="text" name="name" placeholder="Nome da nova lista" required>
+  <button class="btn" type="submit">Criar lista</button>
+</form>
+<% if (lists.length === 0) { %><p class="muted">Ainda não tens listas personalizadas.</p><% } %>
+<% lists.forEach((lista) => { %>
+  <div class="lista">
+    <h3><%= lista.name %> <button class="btn small" data-delete-list="<%= lista.id %>">Apagar lista</button></h3>
+    <div class="grid">
+      <% lista.books.forEach((livro) => { %>
+        <a class="card" href="/livros/<%= livro.id %>">
+          <img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>">
+          <div class="card-body"><h3><%= livro.title %></h3></div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+<% }) %>
+<script src="/js/estantes.js"></script>
+<%- include('partials/footer') %>

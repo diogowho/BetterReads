@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<h1>Gerir géneros</h1>
+<form id="form-genero">
+  <input type="text" name="name" placeholder="Nome do novo género" required>
+  <button class="btn" type="submit">Adicionar</button>
+</form>
+<table class="tabela">
+  <thead><tr><th>ID</th><th>Nome</th><th></th></tr></thead>
+  <tbody>
+    <% generos.forEach((g) => { %>
+      <tr><td><%= g.id %></td><td><%= g.name %></td><td><button class="btn small" data-del-genero="<%= g.id %>">Apagar</button></td></tr>
+    <% }) %>
+  </tbody>
+</table>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+<h1>Moderar críticas</h1>
+<% if (criticas.length === 0) { %><p class="muted">Sem críticas.</p><% } %>
+<table class="tabela">
+  <thead><tr><th>Livro</th><th>Utilizador</th><th>Nota</th><th>Texto</th><th>Data</th><th></th></tr></thead>
+  <tbody>
+    <% criticas.forEach((c) => { %>
+      <tr>
+        <td><a href="/livros/<%= c.livroId %>"><%= c.livro %></a></td>
+        <td><%= c.utilizador %></td>
+        <td><%= c.rating %>/5</td>
+        <td><%= c.text || '' %></td>
+        <td><%= new Date(c.createdAt).toLocaleDateString('pt-PT') %></td>
+        <td><button class="btn small" data-del-review="<%= c.id %>">Apagar</button></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

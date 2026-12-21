@@ -27,9 +27,7 @@
       "compositePrimaryKeys": {
         "authors_id": {
           "name": "authors_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},

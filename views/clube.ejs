@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+<div id="pagina-clube" data-club="<%= club.id %>">
+  <h1><%= club.name %></h1>
+  <p><%= club.description || '' %></p>
+  <p class="muted">Dono: <%= club.owner ? club.owner.name : '-' %> · <%= club.memberCount %> membro(s)</p>
+  <% if (club.currentBook) { %>
+    <p>Livro em discussão: <a href="/livros/<%= club.currentBook.id %>"><%= club.currentBook.title %></a></p>
+  <% } %>
+
+  <h2>Membros</h2>
+  <ul class="membros">
+    <% club.members.forEach((m) => { %><li><%= m.name %></li><% }) %>
+  </ul>
+
+  <h2>Sessões agendadas</h2>
+  <% if (club.sessions.length === 0) { %><p class="muted">Sem sessões agendadas.</p><% } %>
+  <ul>
+    <% club.sessions.forEach((s) => { %>
+      <li>
+        <%= new Date(s.sessionDate).toLocaleString('pt-PT') %>
+        <% if (s.book) { %> - <a href="/livros/<%= s.book.id %>"><%= s.book.title %></a><% } %>
+        <% if (canManage) { %> <button class="btn small" data-del-session="<%= s.id %>">Apagar</button><% } %>
+      </li>
+    <% }) %>
+  </ul>
+
+  <% if (!user) { %>
+    <p><a href="/login">Entra</a> para entrares neste clube e usares o chat.</p>
+  <% } else if (!isMember) { %>
+    <button class="btn" id="btn-join">Entrar no clube</button>
+  <% } %>
+
+  <% if (canManage) { %>
+    <h3>Gerir o clube</h3>
+    <form id="form-book">
+      <select name="bookId">
+        <% livros.forEach((l) => { %><option value="<%= l.id %>" <%= club.currentBook && club.currentBook.id === l.id ? 'selected' : '' %>><%= l.title %></option><% }) %>
+      </select>
+      <button class="btn" type="submit">Definir livro em discussão</button>
+    </form>
+    <form id="form-sessao">
+      <input type="datetime-local" name="sessionDate" required>
+      <select name="bookId">
+        <option value="">Sem livro</option>
+        <% livros.forEach((l) => { %><option value="<%= l.id %>"><%= l.title %></option><% }) %>
+      </select>
+      <button class="btn" type="submit">Agendar sessão</button>
+    </form>
+    <button class="btn" id="btn-del-club">Apagar clube</button>
+  <% } %>
+
+  <% if (isMember) { %>
+    <h2>Chat do clube</h2>
+    <div id="chat">
+      <div id="mensagens">
+        <% mensagens.forEach((m) => { %>
+          <p><strong><%= m.user ? m.user.name : '?' %></strong>: <%= m.text %></p>
+        <% }) %>
+      </div>
+      <form id="chat-form">
+        <input type="text" id="chat-text" placeholder="Escreve uma mensagem..." required>
+        <button class="btn" type="submit">Enviar</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+<% if (isMember || canManage) { %>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/clube.js"></script>
+<% } %>
+<%- include('partials/footer') %>

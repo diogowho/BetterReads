@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<h1>Clubes de leitura</h1>
+<% if (clubes.length === 0) { %><p>Ainda não há clubes de leitura.</p><% } %>
+<% clubes.forEach((c) => { %>
+  <div class="clube">
+    <h2><a href="/clubes/<%= c.id %>"><%= c.name %></a></h2>
+    <p><%= c.description || '' %></p>
+    <p class="muted">
+      Dono: <%= c.owner ? c.owner.name : '-' %> · <%= c.memberCount %> membro(s)
+      <% if (c.currentBook) { %> · a ler: <a href="/livros/<%= c.currentBook.id %>"><%= c.currentBook.title %></a><% } %>
+    </p>
+  </div>
+<% }) %>
+<%- include('partials/footer') %>

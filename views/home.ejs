@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <h1>O teu clube de leitura</h1>
+  <p>Descobre livros, lê críticas e participa em sessões de leitura em grupo.</p>
+  <a class="btn" href="/livros">Ver catálogo</a>
+</section>
+<h2>Adicionados recentemente</h2>
+<div class="grid">
+  <% livros.forEach((livro) => { %>
+    <a class="card" href="/livros/<%= livro.id %>">
+      <img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>">
+      <div class="card-body">
+        <h3><%= livro.title %></h3>
+        <p class="authors"><%= livro.authors.map((a) => a.name).join(', ') %></p>
+        <p class="rating"><%= livro.averageRating ? 'Classificação: ' + livro.averageRating + '/5' : 'Sem críticas ainda' %></p>
+      </div>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

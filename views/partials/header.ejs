@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | BetterReads</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="/">BetterReads</a>
+    <div class="nav-links">
+      <a href="/livros">Livros</a>
+      <a href="/clubes">Clubes</a>
+      <% if (user) { %>
+        <a href="/estantes">A minha estante</a>
+        <% if (user.role === 'admin') { %><a href="/admin">Backoffice</a><% } %>
+        <span class="user">Olá, <%= user.name %></span>
+        <a href="/logout">Sair</a>
+      <% } else { %>
+        <a href="/login">Entrar</a>
+        <a href="/registo">Criar conta</a>
+      <% } %>
+    </div>
+  </nav>
+  <main class="container">

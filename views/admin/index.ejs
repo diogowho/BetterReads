@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<h1>Backoffice</h1>
+<div class="grid">
+  <a class="card" href="/admin/livros"><div class="card-body"><h3>Livros</h3><p><%= contagens.livros %></p></div></a>
+  <a class="card" href="/admin/autores"><div class="card-body"><h3>Autores</h3><p><%= contagens.autores %></p></div></a>
+  <a class="card" href="/admin/generos"><div class="card-body"><h3>Géneros</h3><p><%= contagens.generos %></p></div></a>
+  <a class="card" href="/admin/clubes"><div class="card-body"><h3>Clubes</h3><p><%= contagens.clubes %></p></div></a>
+  <a class="card" href="/admin/criticas"><div class="card-body"><h3>Críticas</h3><p><%= contagens.criticas %></p></div></a>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1>Gerir livros</h1>
+<p><a class="btn" href="/admin/livros/novo">Novo livro</a></p>
+<form id="form-import">
+  <input type="text" name="isbn" placeholder="ISBN para importar da Open Library" required>
+  <button class="btn" type="submit">Importar por ISBN</button>
+</form>
+<table class="tabela">
+  <thead><tr><th>Capa</th><th>Título</th><th>ISBN</th><th>Autores</th><th>Géneros</th><th></th></tr></thead>
+  <tbody>
+    <% livros.forEach((l) => { %>
+      <tr>
+        <td><img class="thumb" src="<%= l.coverUrl || '/img/sem-capa.svg' %>" alt=""></td>
+        <td><a href="/livros/<%= l.id %>"><%= l.title %></a></td>
+        <td><%= l.isbn %></td>
+        <td><%= l.authors.map((a) => a.name).join(', ') %></td>
+        <td><%= l.genres.map((g) => g.name).join(', ') %></td>
+        <td>
+          <a class="btn small" href="/admin/livros/<%= l.id %>/editar">Editar</a>
+          <button class="btn small" data-del-book="<%= l.id %>">Apagar</button>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<script src="/js/admin.js"></script>
+<%- include('../partials/footer') %>

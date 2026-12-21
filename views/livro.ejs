@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<div class="detalhe">
+  <img class="capa" src="<%= book.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= book.title %>">
+  <div class="info">
+    <h1><%= book.title %></h1>
+    <p class="authors">de <%= book.authors.map((a) => a.name).join(', ') %></p>
+    <p><% book.genres.forEach((g) => { %><span class="tag"><%= g.name %></span><% }) %></p>
+    <p><%= book.publicationYear || 'Ano desconhecido' %> · <%= book.pages ? book.pages + ' páginas' : 'páginas n/d' %></p>
+    <p class="rating">Classificação média: <%= book.averageRating ? book.averageRating + '/5' : 'sem críticas' %> (<%= book.reviewCount || 0 %> críticas)</p>
+    <% if (user) { %>
+      <div class="estante">
+        <span>Na minha estante:</span>
+        <button class="btn small" data-status="quero_ler" data-book="<%= book.id %>">Quero ler</button>
+        <button class="btn small" data-status="a_ler" data-book="<%= book.id %>">A ler</button>
+        <button class="btn small" data-status="lido" data-book="<%= book.id %>">Lido</button>
+        <% if (naEstante) { %><span class="muted" id="estado-estante"><%= naEstante %></span><% } else { %><span class="muted" id="estado-estante">não adicionado</span><% } %>
+      </div>
+    <% } %>
+    <% if (listas.length > 0) { %>
+      <div class="lista-add">
+        <select id="select-lista">
+          <% listas.forEach((l) => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+        </select>
+        <button class="btn small" id="btn-add-lista" data-book="<%= book.id %>">Adicionar à lista</button>
+      </div>
+    <% } %>
+  </div>
+</div>
+<p class="sinopse"><%= book.synopsis || 'Sem sinopse.' %></p>
+
+<h2>Críticas</h2>
+<% if (criticas.length === 0) { %><p>Ainda não há críticas para este livro.</p><% } %>
+<% criticas.forEach((c) => { %>
+  <div class="critica">
+    <p><strong><%= c.user ? c.user.name : 'Utilizador' %></strong> deu <%= c.rating %>/5 <span class="muted"><%= new Date(c.createdAt).toLocaleDateString('pt-PT') %></span></p>
+    <p><%= c.text || '' %></p>
+  </div>
+<% }) %>
+
+<% if (user) { %>
+  <h3>Escrever uma crítica</h3>
+  <form id="review-form" data-book="<%= book.id %>">
+    <select name="rating" required>
+      <option value="5">5 - Excelente</option>
+      <option value="4">4 - Muito bom</option>
+      <option value="3">3 - Razoável</option>
+      <option value="2">2 - Fraco</option>
+      <option value="1">1 - Mau</option>
+    </select>
+    <textarea name="text" rows="4" placeholder="A tua crítica..."></textarea>
+    <button class="btn" type="submit">Publicar</button>
+  </form>
+<% } else { %>
+  <p><a href="/login">Entra</a> para escreveres uma crítica.</p>
+<% } %>
+<script src="/js/livro.js"></script>
+<%- include('partials/footer') %>
