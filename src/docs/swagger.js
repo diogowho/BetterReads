@@ -162,6 +162,27 @@ const spec = {
         },
       },
     },
+    '/api/auth/google': {
+      get: {
+        summary: 'Redireciona para o login com Google (OAuth 2.0)',
+        responses: {
+          302: { description: 'Redirecionamento para o OAuth da Google' },
+        },
+      },
+    },
+    '/api/auth/google/callback': {
+      get: {
+        summary: 'Callback do Google OAuth: troca o code por um token JWT nosso',
+        parameters: [
+          { name: 'code', in: 'query', required: true, schema: { type: 'string' }, description: 'Código de autorização devolvido pela Google' },
+        ],
+        responses: {
+          200: { description: 'Login com Google com sucesso, devolve o token JWT' },
+          400: { description: 'Code em falta ou inválido' },
+          502: { description: 'Erro ao obter os dados da conta Google' },
+        },
+      },
+    },
     '/api/genres': {
       get: {
         summary: 'Lista todos os géneros',

@@ -35,7 +35,8 @@ async function register(name, email, password) {
 async function login(email, password) {
   const rows = await db.select().from(users).where(eq(users.email, email))
   const user = rows[0]
-  if (!user) {
+  // contas só com Google não têm hash de palavra-passe
+  if (!user || !user.passwordHash) {
     const err = new Error('Credenciais inválidas')
     err.status = 401
     throw err
@@ -50,4 +51,66 @@ async function login(email, password) {
   return { token, user: publicUser(user) }
 }
 
-module.exports = { register, login }
+// URL do ecrã de consentimento da Google
+function googleAuthUrl() {
+  const params = new URLSearchParams({
+    client_id: process.env.GOOGLE_CLIENT_ID,
+    redirect_uri: process.env.GOOGLE_REDIRECT_URI,
+    response_type: 'code',
+    scope: 'openid email profile',
+    access_type: 'offline',
+    prompt: 'consent',
+  })
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`
+}
+
+// troca o code da Google pelos dados do utilizador e devolve o nosso JWT
+// procura por googleId, liga por email se a conta já existir, senão cria uma nova
+async function googleLogin(code) {
+  const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code,
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: process.env.GOOGLE_REDIRECT_URI,
+      grant_type: 'authorization_code',
+    }),
+  })
+  if (!tokenRes.ok) {
+    const err = new Error('Código do Google inválido ou expirado')
+    err.status = 400
+    throw err
+  }
+  const tokens = await tokenRes.json()
+
+  const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+    headers: { Authorization: `Bearer ${tokens.access_token}` },
+  })
+  if (!infoRes.ok) {
+    const err = new Error('Erro ao obter os dados da conta Google')
+    err.status = 502
+    throw err
+  }
+  const info = await infoRes.json()
+  const email = info.email.toLowerCase()
+
+  let rows = await db.select().from(users).where(eq(users.googleId, info.sub))
+  let user = rows[0]
+  if (!user) {
+    rows = await db.select().from(users).where(eq(users.email, email))
+    user = rows[0]
+    if (user) {
+      await db.update(users).set({ googleId: info.sub }).where(eq(users.id, user.id))
+    } else {
+      const result = await db.insert(users).values({ name: info.name || email, email, googleId: info.sub })
+      user = await getUserById(Number(result[0].insertId))
+    }
+  }
+
+  const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' })
+  return { token, user: publicUser(user) }
+}
+
+module.exports = { register, login, googleAuthUrl, googleLogin }

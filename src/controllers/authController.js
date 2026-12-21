@@ -30,4 +30,18 @@ async function login(req, res) {
   res.json(result)
 }
 
-module.exports = { register, login }
+// GET /api/auth/google redireciona para o OAuth da Google
+function googleRedirect(req, res) {
+  res.redirect(authService.googleAuthUrl())
+}
+
+// GET /api/auth/google/callback?code=...
+async function googleCallback(req, res) {
+  const code = req.query.code
+  if (typeof code !== 'string' || code === '') {
+    return res.status(400).json({ message: 'O parâmetro code é obrigatório' })
+  }
+  res.json(await authService.googleLogin(code))
+}
+
+module.exports = { register, login, googleRedirect, googleCallback }
