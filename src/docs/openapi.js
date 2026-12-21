@@ -121,6 +121,16 @@ const nameBody = {
 };
 
 const spec = {
+  tags: [
+    { name: "Autenticação", description: "Registo, login com JWT e Google OAuth" },
+    { name: "Autores", description: "Gestão de autores" },
+    { name: "Géneros", description: "Gestão de géneros literários" },
+    { name: "Livros", description: "Catálogo, pesquisa e importação de livros (Open Library)" },
+    { name: "Críticas", description: "Críticas e classificações dos livros" },
+    { name: "Estantes", description: "Estante pessoal do utilizador" },
+    { name: "Listas", description: "Listas personalizadas de livros" },
+    { name: "Clubes", description: "Clubes de leitura, membros, sessões e chat" },
+  ],
   openapi: "3.0.3",
   info: {
     title: "BetterReads API",
@@ -130,6 +140,7 @@ const spec = {
   paths: {
     "/api/auth/register": {
       post: {
+        tags: ["Autenticação"],
         summary: "Regista um novo utilizador",
         requestBody: {
           required: true,
@@ -159,6 +170,7 @@ const spec = {
     },
     "/api/auth/login": {
       post: {
+        tags: ["Autenticação"],
         summary: "Faz login e devolve um token JWT",
         requestBody: {
           required: true,
@@ -187,6 +199,7 @@ const spec = {
     },
     "/api/auth/google": {
       get: {
+        tags: ["Autenticação"],
         summary: "Redireciona para o login com Google (OAuth 2.0)",
         responses: {
           302: { description: "Redirecionamento para o OAuth da Google" },
@@ -195,6 +208,7 @@ const spec = {
     },
     "/api/auth/google/callback": {
       get: {
+        tags: ["Autenticação"],
         summary:
           "Callback do Google OAuth: troca o code por um token JWT nosso",
         parameters: [
@@ -217,6 +231,7 @@ const spec = {
     },
     "/api/genres": {
       get: {
+        tags: ["Géneros"],
         summary: "Lista todos os géneros",
         responses: {
           200: {
@@ -230,6 +245,7 @@ const spec = {
         },
       },
       post: {
+        tags: ["Géneros"],
         summary: "Cria um novo género (apenas admin)",
         security: [{ bearerAuth: [] }],
         requestBody: nameBody,
@@ -247,6 +263,7 @@ const spec = {
     },
     "/api/genres/{id}": {
       get: {
+        tags: ["Géneros"],
         summary: "Obtém um género pelo id",
         parameters: [idParam],
         responses: {
@@ -259,6 +276,7 @@ const spec = {
         },
       },
       put: {
+        tags: ["Géneros"],
         summary: "Atualiza um género (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -276,6 +294,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Géneros"],
         summary: "Remove um género (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -290,6 +309,7 @@ const spec = {
     },
     "/api/books": {
       get: {
+        tags: ["Livros"],
         summary: "Lista livros com paginação, filtros e ordenação",
         parameters: [
           {
@@ -358,6 +378,7 @@ const spec = {
         },
       },
       post: {
+        tags: ["Livros"],
         summary: "Cria um novo livro (apenas admin)",
         security: [{ bearerAuth: [] }],
         requestBody: bookBody,
@@ -375,6 +396,7 @@ const spec = {
     },
     "/api/books/search": {
       get: {
+        tags: ["Livros"],
         summary: "Procura livros na Open Library (API externa)",
         parameters: [
           {
@@ -394,6 +416,7 @@ const spec = {
     },
     "/api/books/import": {
       post: {
+        tags: ["Livros"],
         summary:
           "Importa um livro da Open Library pelo ISBN, com capa (apenas admin)",
         security: [{ bearerAuth: [] }],
@@ -432,6 +455,7 @@ const spec = {
     },
     "/api/books/{id}": {
       get: {
+        tags: ["Livros"],
         summary: "Obtém um livro pelo id com autores e géneros",
         parameters: [idParam],
         responses: {
@@ -444,6 +468,7 @@ const spec = {
         },
       },
       put: {
+        tags: ["Livros"],
         summary: "Atualiza um livro (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -461,6 +486,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Livros"],
         summary: "Remove um livro (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -475,6 +501,7 @@ const spec = {
     },
     "/api/books/{id}/reviews": {
       get: {
+        tags: ["Críticas"],
         summary: "Lista as críticas de um livro",
         parameters: [idParam],
         responses: {
@@ -493,6 +520,7 @@ const spec = {
     },
     "/api/books/{id}/rating": {
       get: {
+        tags: ["Críticas"],
         summary: "Devolve a classificação média de um livro",
         parameters: [idParam],
         responses: {
@@ -518,6 +546,7 @@ const spec = {
     },
     "/api/reviews": {
       post: {
+        tags: ["Críticas"],
         summary: "Escreve uma crítica para um livro",
         security: [{ bearerAuth: [] }],
         requestBody: reviewBody,
@@ -535,6 +564,7 @@ const spec = {
     },
     "/api/reviews/me": {
       get: {
+        tags: ["Críticas"],
         summary: "Lista as minhas críticas",
         security: [{ bearerAuth: [] }],
         responses: {
@@ -552,6 +582,7 @@ const spec = {
     },
     "/api/reviews/{id}": {
       put: {
+        tags: ["Críticas"],
         summary: "Edita a minha crítica (ou qualquer uma, se for admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -568,6 +599,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Críticas"],
         summary: "Apaga a minha crítica (ou qualquer uma, se for admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -582,6 +614,7 @@ const spec = {
     },
     "/api/shelves/me": {
       get: {
+        tags: ["Estantes"],
         summary: "A minha estante pessoal",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -601,6 +634,7 @@ const spec = {
     },
     "/api/shelves/{bookId}": {
       put: {
+        tags: ["Estantes"],
         summary: "Marca um livro na minha estante (cria ou atualiza)",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -637,6 +671,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Estantes"],
         summary: "Tira um livro da minha estante",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -657,6 +692,7 @@ const spec = {
     },
     "/api/lists": {
       post: {
+        tags: ["Listas"],
         summary: "Cria uma lista personalizada",
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -683,6 +719,7 @@ const spec = {
     },
     "/api/lists/me": {
       get: {
+        tags: ["Listas"],
         summary: "As minhas listas com os respetivos livros",
         security: [{ bearerAuth: [] }],
         responses: {
@@ -693,6 +730,7 @@ const spec = {
     },
     "/api/lists/{id}": {
       delete: {
+        tags: ["Listas"],
         summary: "Apaga uma das minhas listas",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -707,6 +745,7 @@ const spec = {
     },
     "/api/lists/{id}/books": {
       put: {
+        tags: ["Listas"],
         summary: "Substitui os livros da minha lista",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -739,6 +778,7 @@ const spec = {
     },
     "/api/clubs": {
       get: {
+        tags: ["Clubes"],
         summary: "Lista os clubes de leitura com paginação",
         parameters: [
           { name: "page", in: "query", schema: { type: "integer", default: 1 } },
@@ -765,6 +805,7 @@ const spec = {
         },
       },
       post: {
+        tags: ["Clubes"],
         summary: "Cria um clube de leitura (o criador fica dono e membro)",
         security: [{ bearerAuth: [] }],
         requestBody: {
@@ -791,6 +832,7 @@ const spec = {
     },
     "/api/clubs/{id}": {
       get: {
+        tags: ["Clubes"],
         summary: "Detalhes de um clube com membros, livro atual e sessões",
         parameters: [idParam],
         responses: {
@@ -800,6 +842,7 @@ const spec = {
         },
       },
       put: {
+        tags: ["Clubes"],
         summary: "Atualiza um clube (dono ou admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -826,6 +869,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Clubes"],
         summary: "Apaga um clube (dono ou admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -840,6 +884,7 @@ const spec = {
     },
     "/api/clubs/{id}/messages": {
       get: {
+        tags: ["Clubes"],
         summary: "Histórico do chat do clube (só membros)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -854,6 +899,7 @@ const spec = {
     },
     "/api/clubs/{id}/join": {
       post: {
+        tags: ["Clubes"],
         summary: "Entra num clube",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -868,6 +914,7 @@ const spec = {
     },
     "/api/clubs/{id}/leave": {
       post: {
+        tags: ["Clubes"],
         summary: "Sai de um clube",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -881,6 +928,7 @@ const spec = {
     },
     "/api/clubs/{id}/book": {
       put: {
+        tags: ["Clubes"],
         summary: "Define o livro em discussão do clube (dono ou admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -907,6 +955,7 @@ const spec = {
     },
     "/api/clubs/{id}/sessions": {
       post: {
+        tags: ["Clubes"],
         summary: "Agenda uma sessão de leitura (dono ou admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -940,6 +989,7 @@ const spec = {
     },
     "/api/clubs/{id}/sessions/{sessionId}": {
       delete: {
+        tags: ["Clubes"],
         summary: "Apaga uma sessão agendada (dono ou admin)",
         security: [{ bearerAuth: [] }],
         parameters: [
@@ -962,6 +1012,7 @@ const spec = {
     },
     "/api/authors": {
       get: {
+        tags: ["Autores"],
         summary: "Lista todos os autores",
         responses: {
           200: {
@@ -975,6 +1026,7 @@ const spec = {
         },
       },
       post: {
+        tags: ["Autores"],
         summary: "Cria um novo autor (apenas admin)",
         security: [{ bearerAuth: [] }],
         requestBody: nameBody,
@@ -991,6 +1043,7 @@ const spec = {
     },
     "/api/authors/{id}": {
       get: {
+        tags: ["Autores"],
         summary: "Obtém um autor pelo id",
         parameters: [idParam],
         responses: {
@@ -1003,6 +1056,7 @@ const spec = {
         },
       },
       put: {
+        tags: ["Autores"],
         summary: "Atualiza um autor (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
@@ -1019,6 +1073,7 @@ const spec = {
         },
       },
       delete: {
+        tags: ["Autores"],
         summary: "Remove um autor (apenas admin)",
         security: [{ bearerAuth: [] }],
         parameters: [idParam],
