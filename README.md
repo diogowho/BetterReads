@@ -20,6 +20,7 @@ Ajusta a `DATABASE_URL` no ficheiro `.env` se mudares as credenciais do MySQL
 docker compose up -d
 npm run db:generate
 npm run db:migrate
+npm run db:seed
 ```
 
 ## Executar

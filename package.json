@@ -8,6 +8,7 @@
     "dev": "node --watch src/server.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node src/db/seed.js",
     "format": "prettier --write ."
   },
   "author": "Diogo Castro <hello@diogocastro.net> (https://diogocastro.net)",
