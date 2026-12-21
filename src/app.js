@@ -12,6 +12,7 @@ const listsRoutes = require("./routes/lists");
 const clubsRoutes = require("./routes/clubs");
 const authRoutes = require("./routes/auth");
 const swaggerDocs = require("./docs/swagger");
+const openapiSpec = require("./docs/openapi");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { loadUser } = require("./middleware/webAuth");
 
@@ -36,6 +37,8 @@ app.use("/api/shelves", shelvesRoutes);
 app.use("/api/lists", listsRoutes);
 app.use("/api/clubs", clubsRoutes);
 swaggerDocs(app);
+app.get("/api-docs.json", (req, res) => res.json(openapiSpec));
+app.get('/api-docs.json', (req, res) => res.json(openapiSpec));
 
 app.use(notFound);
 app.use(errorHandler);

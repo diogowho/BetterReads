@@ -71,8 +71,8 @@ async function shelvesPage(req, res) {
 
 // GET /clubes lista pública de clubes
 async function clubsPage(req, res) {
-  const clubes = await clubsService.listClubs();
-  res.render("clubes", { title: "Clubes", clubes });
+  const result = await clubsService.listClubs({ page: 1, limit: 100 });
+  res.render("clubes", { title: "Clubes", clubes: result.data });
 }
 
 // GET /clubes/:id detalhe do clube com chat para membros

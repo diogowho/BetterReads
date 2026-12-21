@@ -1,4 +1,4 @@
-const { eq, and } = require("drizzle-orm");
+const { eq, and, sql } = require("drizzle-orm");
 const db = require("../db");
 const {
   clubs,
@@ -78,20 +78,32 @@ async function createClub(userId, name, description) {
   });
 }
 
-async function listClubs() {
+// lista de clubes paginada
+async function listClubs(query) {
+  const { page = 1, limit = 20 } = query || {};
+  const totalRows = await db.select({ total: sql`count(*)` }).from(clubs);
+  const total = Number(totalRows[0].total);
   const rows = await db.query.clubs.findMany({
     with: { owner: true, currentBook: true, members: true },
     orderBy: (c, { desc }) => [desc(c.createdAt)],
+    limit,
+    offset: (page - 1) * limit,
   });
-  return rows.map((c) => ({
-    id: c.id,
-    name: c.name,
-    description: c.description,
-    owner: c.owner ? { id: c.owner.id, name: c.owner.name } : null,
-    currentBook: c.currentBook || null,
-    memberCount: (c.members || []).length,
-    createdAt: c.createdAt,
-  }));
+  return {
+    data: rows.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description,
+      owner: c.owner ? { id: c.owner.id, name: c.owner.name } : null,
+      currentBook: c.currentBook || null,
+      memberCount: (c.members || []).length,
+      createdAt: c.createdAt,
+    })),
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  };
 }
 
 async function getClubById(id) {
