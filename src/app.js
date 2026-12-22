@@ -25,6 +25,16 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(loadUser);
 
+// só URLs http(s) ou caminhos do próprio servidor podem ser capa
+// para nunca criar referências file:// nas páginas
+app.use((req, res, next) => {
+  res.locals.capa = (url) =>
+    typeof url === "string" && /^(https?:\/\/|\/)/.test(url)
+      ? url
+      : "/img/sem-capa.svg";
+  next();
+});
+
 app.use("/", webRoutes);
 app.use("/admin", adminRoutes);
 

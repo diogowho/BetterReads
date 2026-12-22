@@ -8,7 +8,7 @@
 <div class="grid">
   <% livros.forEach((livro) => { %>
     <a class="card" href="/livros/<%= livro.id %>">
-      <img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>">
+      <img src="<%= capa(livro.coverUrl) %>" alt="Capa de <%= livro.title %>">
       <div class="card-body">
         <h3><%= livro.title %></h3>
         <p class="authors"><%= livro.authors.map((a) => a.name).join(', ') %></p>

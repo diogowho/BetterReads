@@ -6,7 +6,7 @@
   <div class="grid">
     <% porEstado[estado].forEach((livro) => { %>
       <div class="card">
-        <a href="/livros/<%= livro.id %>"><img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>"></a>
+        <a href="/livros/<%= livro.id %>"><img src="<%= capa(livro.coverUrl) %>" alt="Capa de <%= livro.title %>"></a>
         <div class="card-body">
           <h3><a href="/livros/<%= livro.id %>"><%= livro.title %></a></h3>
           <button class="btn small" data-remove="<%= livro.id %>">Remover da estante</button>
@@ -28,7 +28,7 @@
     <div class="grid">
       <% lista.books.forEach((livro) => { %>
         <a class="card" href="/livros/<%= livro.id %>">
-          <img src="<%= livro.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= livro.title %>">
+          <img src="<%= capa(livro.coverUrl) %>" alt="Capa de <%= livro.title %>">
           <div class="card-body"><h3><%= livro.title %></h3></div>
         </a>
       <% }) %>

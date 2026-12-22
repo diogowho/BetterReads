@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 <div class="detalhe">
-  <img class="capa" src="<%= book.coverUrl || '/img/sem-capa.svg' %>" alt="Capa de <%= book.title %>">
+  <img class="capa" src="<%= capa(book.coverUrl) %>" alt="Capa de <%= book.title %>">
   <div class="info">
     <h1><%= book.title %></h1>
     <p class="authors">de <%= book.authors.map((a) => a.name).join(', ') %></p>

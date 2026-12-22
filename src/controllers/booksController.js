@@ -43,7 +43,9 @@ function validateFields(body) {
   }
   if (
     body.coverUrl !== undefined &&
-    (typeof body.coverUrl !== "string" || body.coverUrl.length > 500)
+    (typeof body.coverUrl !== "string" ||
+      body.coverUrl.length > 500 ||
+      (body.coverUrl !== "" && !/^(https?:\/\/|\/)/.test(body.coverUrl)))
   ) {
     return "URL da capa inválido";
   }

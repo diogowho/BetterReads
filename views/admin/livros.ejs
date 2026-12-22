@@ -10,7 +10,7 @@
   <tbody>
     <% livros.forEach((l) => { %>
       <tr>
-        <td><img class="thumb" src="<%= l.coverUrl || '/img/sem-capa.svg' %>" alt=""></td>
+        <td><img class="thumb" src="<%= capa(l.coverUrl) %>" alt=""></td>
         <td><a href="/livros/<%= l.id %>"><%= l.title %></a></td>
         <td><%= l.isbn %></td>
         <td><%= l.authors.map((a) => a.name).join(', ') %></td>
