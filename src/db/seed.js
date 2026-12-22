@@ -73,7 +73,7 @@ async function seed() {
   const livros = [
     {
       title: "Ensaio sobre a Cegueira",
-      isbn: "9789897160000",
+      isbn: "8543801214",
       year: 1995,
       pages: 352,
       synopsis: "Uma epidemia de cegueira branca assola uma cidade anónima.",
@@ -82,7 +82,7 @@ async function seed() {
     },
     {
       title: "Memorial do Convento",
-      isbn: "9789897160017",
+      isbn: "9722100262",
       year: 1982,
       pages: 368,
       synopsis:
@@ -92,7 +92,7 @@ async function seed() {
     },
     {
       title: "Livro do Desassossego",
-      isbn: "9789897160024",
+      isbn: "9896712077",
       year: 1982,
       pages: 480,
       synopsis: "Fragmentos do semi-heterónimo Bernardo Soares.",
@@ -101,7 +101,7 @@ async function seed() {
     },
     {
       title: "Crónica de uma Morte Anunciada",
-      isbn: "9788433910009",
+      isbn: "8501019437",
       year: 1981,
       pages: 120,
       synopsis: "Toda a gente sabia que iam matar Santiago Nasar.",
