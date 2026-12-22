@@ -1,8 +1,17 @@
-const { eq, and } = require("drizzle-orm");
+const { eq, and, desc } = require("drizzle-orm");
 const db = require("../db");
 const { shelves, books } = require("../db/schema");
 
 const SHELF_STATUSES = ["quero_ler", "a_ler", "lido"];
+
+async function findShelfWithBook(query, id) {
+  const rows = await query
+    .select({ shelf: shelves, book: books })
+    .from(shelves)
+    .leftJoin(books, eq(shelves.bookId, books.id))
+    .where(eq(shelves.id, id));
+  return rows.length > 0 ? { ...rows[0].shelf, book: rows[0].book } : null;
+}
 
 async function ensureBook(bookId) {
   const book = await db.query.books.findFirst({ where: eq(books.id, bookId) });
@@ -25,16 +34,10 @@ async function setShelf(userId, bookId, status) {
       .update(shelves)
       .set({ status })
       .where(eq(shelves.id, existing[0].id));
-    return db.query.shelves.findFirst({
-      where: eq(shelves.id, existing[0].id),
-      with: { book: true },
-    });
+    return findShelfWithBook(db, existing[0].id);
   }
   const result = await db.insert(shelves).values({ userId, bookId, status });
-  return db.query.shelves.findFirst({
-    where: eq(shelves.id, Number(result[0].insertId)),
-    with: { book: true },
-  });
+  return findShelfWithBook(db, Number(result[0].insertId));
 }
 
 async function removeShelf(userId, bookId) {
@@ -51,17 +54,20 @@ async function removeShelf(userId, bookId) {
 }
 
 async function myShelves(userId, status) {
-  const rows = await db.query.shelves.findMany({
-    where: status
-      ? and(eq(shelves.userId, userId), eq(shelves.status, status))
-      : eq(shelves.userId, userId),
-    with: { book: true },
-    orderBy: (s, { desc }) => [desc(s.updatedAt)],
-  });
-  return rows.map((s) => ({
-    status: s.status,
-    updatedAt: s.updatedAt,
-    book: s.book,
+  const rows = await db
+    .select({ shelf: shelves, book: books })
+    .from(shelves)
+    .leftJoin(books, eq(shelves.bookId, books.id))
+    .where(
+      status
+        ? and(eq(shelves.userId, userId), eq(shelves.status, status))
+        : eq(shelves.userId, userId),
+    )
+    .orderBy(desc(shelves.updatedAt));
+  return rows.map((r) => ({
+    status: r.shelf.status,
+    updatedAt: r.shelf.updatedAt,
+    book: r.book,
   }));
 }
 

@@ -1,4 +1,4 @@
-const { eq, and, sql } = require("drizzle-orm");
+const { eq, and, inArray, desc, sql } = require("drizzle-orm");
 const db = require("../db");
 const {
   clubs,
@@ -6,14 +6,35 @@ const {
   clubSessions,
   clubMessages,
   books,
+  users,
 } = require("../db/schema");
 
-const clubWithRelations = {
-  owner: true,
-  currentBook: true,
-  members: { with: { user: true } },
-  sessions: { with: { book: true } },
-};
+async function findClubWithRelations(query, id) {
+  const rows = await query
+    .select({ club: clubs, owner: users, currentBook: books })
+    .from(clubs)
+    .leftJoin(users, eq(clubs.ownerId, users.id))
+    .leftJoin(books, eq(clubs.currentBookId, books.id))
+    .where(eq(clubs.id, id));
+  if (rows.length === 0) return null;
+  const members = await query
+    .select({ clubId: clubMembers.clubId, joinedAt: clubMembers.joinedAt, user: users })
+    .from(clubMembers)
+    .leftJoin(users, eq(clubMembers.userId, users.id))
+    .where(eq(clubMembers.clubId, id));
+  const sessions = await query
+    .select({ id: clubSessions.id, sessionDate: clubSessions.sessionDate, book: books })
+    .from(clubSessions)
+    .leftJoin(books, eq(clubSessions.bookId, books.id))
+    .where(eq(clubSessions.clubId, id));
+  return {
+    ...rows[0].club,
+    owner: rows[0].owner,
+    currentBook: rows[0].currentBook,
+    members,
+    sessions,
+  };
+}
 
 // formato público do clube
 function toClubDto(club) {
@@ -51,10 +72,7 @@ function assertCanManage(club, userId, isAdmin) {
 }
 
 async function getClubOr404(id) {
-  const club = await db.query.clubs.findFirst({
-    where: eq(clubs.id, id),
-    with: clubWithRelations,
-  });
+  const club = await findClubWithRelations(db, id);
   if (!club) {
     const err = new Error("Clube não encontrado");
     err.status = 404;
@@ -70,10 +88,7 @@ async function createClub(userId, name, description) {
       .values({ name, description: description ?? null, ownerId: userId });
     const clubId = Number(result[0].insertId);
     await tx.insert(clubMembers).values({ clubId, userId });
-    const club = await tx.query.clubs.findFirst({
-      where: eq(clubs.id, clubId),
-      with: clubWithRelations,
-    });
+    const club = await findClubWithRelations(tx, clubId);
     return toClubDto(club);
   });
 }
@@ -83,21 +98,31 @@ async function listClubs(query) {
   const { page = 1, limit = 20 } = query || {};
   const totalRows = await db.select({ total: sql`count(*)` }).from(clubs);
   const total = Number(totalRows[0].total);
-  const rows = await db.query.clubs.findMany({
-    with: { owner: true, currentBook: true, members: true },
-    orderBy: (c, { desc }) => [desc(c.createdAt)],
-    limit,
-    offset: (page - 1) * limit,
-  });
+  const rows = await db
+    .select({ club: clubs, owner: users, currentBook: books })
+    .from(clubs)
+    .leftJoin(users, eq(clubs.ownerId, users.id))
+    .leftJoin(books, eq(clubs.currentBookId, books.id))
+    .orderBy(desc(clubs.createdAt))
+    .limit(limit)
+    .offset((page - 1) * limit);
+  const ids = rows.map((r) => r.club.id);
+  const memberRows =
+    ids.length > 0
+      ? await db
+          .select({ clubId: clubMembers.clubId })
+          .from(clubMembers)
+          .where(inArray(clubMembers.clubId, ids))
+      : [];
   return {
-    data: rows.map((c) => ({
-      id: c.id,
-      name: c.name,
-      description: c.description,
-      owner: c.owner ? { id: c.owner.id, name: c.owner.name } : null,
-      currentBook: c.currentBook || null,
-      memberCount: (c.members || []).length,
-      createdAt: c.createdAt,
+    data: rows.map((r) => ({
+      id: r.club.id,
+      name: r.club.name,
+      description: r.club.description,
+      owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
+      currentBook: r.currentBook || null,
+      memberCount: memberRows.filter((m) => m.clubId === r.club.id).length,
+      createdAt: r.club.createdAt,
     })),
     page,
     limit,
@@ -216,11 +241,12 @@ async function addSession(clubId, userId, isAdmin, bookId, sessionDate) {
     bookId: bookId ?? null,
     sessionDate,
   });
-  const session = await db.query.clubSessions.findFirst({
-    where: eq(clubSessions.id, Number(result[0].insertId)),
-    with: { book: true },
-  });
-  return session;
+  const rows = await db
+    .select({ session: clubSessions, book: books })
+    .from(clubSessions)
+    .leftJoin(books, eq(clubSessions.bookId, books.id))
+    .where(eq(clubSessions.id, Number(result[0].insertId)));
+  return rows.length > 0 ? { ...rows[0].session, book: rows[0].book } : null;
 }
 
 async function deleteSession(clubId, sessionId, userId, isAdmin) {
@@ -268,24 +294,28 @@ async function addMessage(clubId, userId, text) {
   await getClubOr404(clubId);
   await assertMember(clubId, userId);
   const result = await db.insert(clubMessages).values({ clubId, userId, text });
-  const message = await db.query.clubMessages.findFirst({
-    where: eq(clubMessages.id, Number(result[0].insertId)),
-    with: { user: true },
-  });
-  return toMessageDto(message);
+  const rows = await db
+    .select({ message: clubMessages, user: users })
+    .from(clubMessages)
+    .leftJoin(users, eq(clubMessages.userId, users.id))
+    .where(eq(clubMessages.id, Number(result[0].insertId)));
+  return toMessageDto({ ...rows[0].message, user: rows[0].user });
 }
 
 // histórico do chat, do mais recente para o mais antigo, limitado a 50
 async function getMessages(clubId, userId) {
   await getClubOr404(clubId);
   await assertMember(clubId, userId);
-  const rows = await db.query.clubMessages.findMany({
-    where: eq(clubMessages.clubId, clubId),
-    with: { user: true },
-    orderBy: (m, { desc }) => [desc(m.createdAt)],
-    limit: 50,
-  });
-  return rows.reverse().map(toMessageDto);
+  const rows = await db
+    .select({ message: clubMessages, user: users })
+    .from(clubMessages)
+    .leftJoin(users, eq(clubMessages.userId, users.id))
+    .where(eq(clubMessages.clubId, clubId))
+    .orderBy(desc(clubMessages.createdAt))
+    .limit(50);
+  return rows
+    .reverse()
+    .map((r) => toMessageDto({ ...r.message, user: r.user }));
 }
 
 module.exports = {

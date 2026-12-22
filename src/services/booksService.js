@@ -10,11 +10,6 @@ const {
 const openLibraryService = require("./openLibraryService");
 const { getBookRating } = require("./reviewsService");
 
-const bookWithRelations = {
-  bookAuthors: { with: { author: true } },
-  bookGenres: { with: { genre: true } },
-};
-
 // converte o resultado com relações no formato devolvido pela API
 function toBookDto(book) {
   return {
@@ -32,6 +27,22 @@ function toBookDto(book) {
         ? Math.round(Number(book.avgRating) * 100) / 100
         : null,
   };
+}
+
+async function findBookWithRelations(query, id) {
+  const rows = await query.select().from(books).where(eq(books.id, id));
+  if (rows.length === 0) return null;
+  const authorsRows = await query
+    .select({ bookId: bookAuthors.bookId, author: authors })
+    .from(bookAuthors)
+    .leftJoin(authors, eq(bookAuthors.authorId, authors.id))
+    .where(eq(bookAuthors.bookId, id));
+  const genresRows = await query
+    .select({ bookId: bookGenres.bookId, genre: genres })
+    .from(bookGenres)
+    .leftJoin(genres, eq(bookGenres.genreId, genres.id))
+    .where(eq(bookGenres.bookId, id));
+  return { ...rows[0], bookAuthors: authorsRows, bookGenres: genresRows };
 }
 
 // garante que todos os ids de autores existem
@@ -108,17 +119,19 @@ async function listBooks(query) {
   const ids = rows.map((r) => r.book.id);
   const authorsRows =
     ids.length > 0
-      ? await db.query.bookAuthors.findMany({
-          where: inArray(bookAuthors.bookId, ids),
-          with: { author: true },
-        })
+      ? await db
+          .select({ bookId: bookAuthors.bookId, author: authors })
+          .from(bookAuthors)
+          .leftJoin(authors, eq(bookAuthors.authorId, authors.id))
+          .where(inArray(bookAuthors.bookId, ids))
       : [];
   const genresRows =
     ids.length > 0
-      ? await db.query.bookGenres.findMany({
-          where: inArray(bookGenres.bookId, ids),
-          with: { genre: true },
-        })
+      ? await db
+          .select({ bookId: bookGenres.bookId, genre: genres })
+          .from(bookGenres)
+          .leftJoin(genres, eq(bookGenres.genreId, genres.id))
+          .where(inArray(bookGenres.bookId, ids))
       : [];
 
   const data = rows.map((r) =>
@@ -134,10 +147,7 @@ async function listBooks(query) {
 }
 
 async function getBookById(id) {
-  const book = await db.query.books.findFirst({
-    where: eq(books.id, id),
-    with: bookWithRelations,
-  });
+  const book = await findBookWithRelations(db, id);
   if (!book) return null;
   const dto = toBookDto(book);
   const rating = await getBookRating(id);
@@ -176,10 +186,7 @@ async function createBook(data) {
         .insert(bookGenres)
         .values(data.genreIds.map((genreId) => ({ bookId, genreId })));
     }
-    const book = await tx.query.books.findFirst({
-      where: eq(books.id, bookId),
-      with: bookWithRelations,
-    });
+    const book = await findBookWithRelations(tx, bookId);
     return toBookDto(book);
   });
 }

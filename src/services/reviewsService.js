@@ -1,6 +1,6 @@
-const { eq, and, sql } = require("drizzle-orm");
+const { eq, and, desc, sql } = require("drizzle-orm");
 const db = require("../db");
-const { reviews, books } = require("../db/schema");
+const { reviews, books, users } = require("../db/schema");
 
 // formato da API, sem dados sensíveis do utilizador
 function toReviewDto(review) {
@@ -16,10 +16,12 @@ function toReviewDto(review) {
 }
 
 async function findReview(id) {
-  return db.query.reviews.findFirst({
-    where: eq(reviews.id, id),
-    with: { user: true },
-  });
+  const rows = await db
+    .select({ review: reviews, user: users })
+    .from(reviews)
+    .leftJoin(users, eq(reviews.userId, users.id))
+    .where(eq(reviews.id, id));
+  return rows.length > 0 ? { ...rows[0].review, user: rows[0].user } : null;
 }
 
 // lista de críticas de um livro
@@ -30,21 +32,23 @@ async function listForBook(bookId) {
     err.status = 404;
     throw err;
   }
-  const rows = await db.query.reviews.findMany({
-    where: eq(reviews.bookId, bookId),
-    with: { user: true },
-    orderBy: (r, { desc }) => [desc(r.createdAt)],
-  });
-  return rows.map(toReviewDto);
+  const rows = await db
+    .select({ review: reviews, user: users })
+    .from(reviews)
+    .leftJoin(users, eq(reviews.userId, users.id))
+    .where(eq(reviews.bookId, bookId))
+    .orderBy(desc(reviews.createdAt));
+  return rows.map((r) => toReviewDto({ ...r.review, user: r.user }));
 }
 
 async function myReviews(userId) {
-  const rows = await db.query.reviews.findMany({
-    where: eq(reviews.userId, userId),
-    with: { book: true },
-    orderBy: (r, { desc }) => [desc(r.createdAt)],
-  });
-  return rows.map(toReviewDto);
+  const rows = await db
+    .select({ review: reviews, book: books })
+    .from(reviews)
+    .leftJoin(books, eq(reviews.bookId, books.id))
+    .where(eq(reviews.userId, userId))
+    .orderBy(desc(reviews.createdAt));
+  return rows.map((r) => toReviewDto({ ...r.review, book: r.book }));
 }
 
 async function createReview(userId, bookId, rating, text) {

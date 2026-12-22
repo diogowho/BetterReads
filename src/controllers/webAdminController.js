@@ -1,4 +1,6 @@
+const { eq, desc } = require("drizzle-orm");
 const db = require("../db");
+const { reviews, users, books } = require("../db/schema");
 const booksService = require("../services/booksService");
 const authorsService = require("../services/authorsService");
 const genresService = require("../services/genresService");
@@ -81,19 +83,21 @@ async function clubsAdmin(req, res) {
 
 // GET /admin/criticas moderação de críticas
 async function reviewsAdmin(req, res) {
-  const rows = await db.query.reviews.findMany({
-    with: { user: true, book: true },
-    orderBy: (r, { desc }) => [desc(r.createdAt)],
-    limit: 100,
-  });
+  const rows = await db
+    .select({ review: reviews, user: users, book: books })
+    .from(reviews)
+    .leftJoin(users, eq(reviews.userId, users.id))
+    .leftJoin(books, eq(reviews.bookId, books.id))
+    .orderBy(desc(reviews.createdAt))
+    .limit(100);
   const criticas = rows.map((r) => ({
-    id: r.id,
-    rating: r.rating,
-    text: r.text,
-    createdAt: r.createdAt,
+    id: r.review.id,
+    rating: r.review.rating,
+    text: r.review.text,
+    createdAt: r.review.createdAt,
     utilizador: r.user ? r.user.name : "?",
     livro: r.book ? r.book.title : "?",
-    livroId: r.bookId,
+    livroId: r.review.bookId,
   }));
   res.render("admin/criticas", { title: "Moderar críticas", criticas });
 }
