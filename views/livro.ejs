@@ -10,10 +10,9 @@
     <% if (user) { %>
       <div class="estante">
         <span>Na minha estante:</span>
-        <button class="btn small" data-status="quero_ler" data-book="<%= book.id %>">Quero ler</button>
-        <button class="btn small" data-status="a_ler" data-book="<%= book.id %>">A ler</button>
-        <button class="btn small" data-status="lido" data-book="<%= book.id %>">Lido</button>
-        <% if (naEstante) { %><span class="muted" id="estado-estante"><%= naEstante %></span><% } else { %><span class="muted" id="estado-estante">não adicionado</span><% } %>
+        <button class="btn small <%= naEstante === 'quero_ler' ? 'ativo' : '' %>" data-status="quero_ler" data-book="<%= book.id %>">Quero ler</button>
+        <button class="btn small <%= naEstante === 'a_ler' ? 'ativo' : '' %>" data-status="a_ler" data-book="<%= book.id %>">A ler</button>
+        <button class="btn small <%= naEstante === 'lido' ? 'ativo' : '' %>" data-status="lido" data-book="<%= book.id %>">Lido</button>
       </div>
     <% } %>
     <% if (listas.length > 0) { %>

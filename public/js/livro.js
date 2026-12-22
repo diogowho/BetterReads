@@ -52,8 +52,7 @@ botoesEstante.forEach((btn) => {
       body: JSON.stringify({ status: btn.dataset.status }),
     });
     if (res.ok) {
-      document.querySelector("#estado-estante").textContent =
-        btn.dataset.status;
+      botoesEstante.forEach((b) => b.classList.toggle("ativo", b === btn));
     } else {
       const body = await res.json();
       alert(body.message);

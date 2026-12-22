@@ -65,6 +65,10 @@ body {
   margin-right: 0.3rem;
 }
 
+.btn.ativo {
+  background: #8a6d3b;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
