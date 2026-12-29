@@ -48,7 +48,7 @@ app.use("/api/lists", listsRoutes);
 app.use("/api/clubs", clubsRoutes);
 swaggerDocs(app);
 app.get("/api-docs.json", (req, res) => res.json(openapiSpec));
-app.get('/api-docs.json', (req, res) => res.json(openapiSpec));
+app.get("/api-docs.json", (req, res) => res.json(openapiSpec));
 
 app.use(notFound);
 app.use(errorHandler);

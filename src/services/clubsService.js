@@ -18,12 +18,20 @@ async function findClubWithRelations(query, id) {
     .where(eq(clubs.id, id));
   if (rows.length === 0) return null;
   const members = await query
-    .select({ clubId: clubMembers.clubId, joinedAt: clubMembers.joinedAt, user: users })
+    .select({
+      clubId: clubMembers.clubId,
+      joinedAt: clubMembers.joinedAt,
+      user: users,
+    })
     .from(clubMembers)
     .leftJoin(users, eq(clubMembers.userId, users.id))
     .where(eq(clubMembers.clubId, id));
   const sessions = await query
-    .select({ id: clubSessions.id, sessionDate: clubSessions.sessionDate, book: books })
+    .select({
+      id: clubSessions.id,
+      sessionDate: clubSessions.sessionDate,
+      book: books,
+    })
     .from(clubSessions)
     .leftJoin(books, eq(clubSessions.bookId, books.id))
     .where(eq(clubSessions.clubId, id));

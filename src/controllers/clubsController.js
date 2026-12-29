@@ -13,7 +13,10 @@ function isAdmin(req) {
 // GET /api/clubs?page=&limit=
 async function list(req, res) {
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+  const limit = Math.min(
+    50,
+    Math.max(1, Number.parseInt(req.query.limit, 10) || 20),
+  );
   res.json(await clubsService.listClubs({ page, limit }));
 }
 

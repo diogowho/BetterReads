@@ -1,5 +1,5 @@
-const swaggerUi = require("swagger-ui-express")
-const spec = require("./openapi")
+const swaggerUi = require("swagger-ui-express");
+const spec = require("./openapi");
 
 // monta a Swagger UI em /api-docs
 function swaggerDocs(app) {

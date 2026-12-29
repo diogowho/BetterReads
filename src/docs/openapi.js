@@ -122,14 +122,23 @@ const nameBody = {
 
 const spec = {
   tags: [
-    { name: "Autenticação", description: "Registo, login com JWT e Google OAuth" },
+    {
+      name: "Autenticação",
+      description: "Registo, login com JWT e Google OAuth",
+    },
     { name: "Autores", description: "Gestão de autores" },
     { name: "Géneros", description: "Gestão de géneros literários" },
-    { name: "Livros", description: "Catálogo, pesquisa e importação de livros (Open Library)" },
+    {
+      name: "Livros",
+      description: "Catálogo, pesquisa e importação de livros (Open Library)",
+    },
     { name: "Críticas", description: "Críticas e classificações dos livros" },
     { name: "Estantes", description: "Estante pessoal do utilizador" },
     { name: "Listas", description: "Listas personalizadas de livros" },
-    { name: "Clubes", description: "Clubes de leitura, membros, sessões e chat" },
+    {
+      name: "Clubes",
+      description: "Clubes de leitura, membros, sessões e chat",
+    },
   ],
   openapi: "3.0.3",
   info: {
@@ -781,8 +790,16 @@ const spec = {
         tags: ["Clubes"],
         summary: "Lista os clubes de leitura com paginação",
         parameters: [
-          { name: "page", in: "query", schema: { type: "integer", default: 1 } },
-          { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 50 } },
+          {
+            name: "page",
+            in: "query",
+            schema: { type: "integer", default: 1 },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", default: 20, maximum: 50 },
+          },
         ],
         responses: {
           200: {
@@ -1094,4 +1111,4 @@ const spec = {
   },
 };
 
-module.exports = spec
+module.exports = spec;

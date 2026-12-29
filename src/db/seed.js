@@ -152,13 +152,11 @@ async function seed() {
     .from(clubSessions)
     .where(eq(clubSessions.clubId, clube.id));
   if (sessionRows.length === 0) {
-    await db
-      .insert(clubSessions)
-      .values({
-        clubId: clube.id,
-        bookId: bookIds[0],
-        sessionDate: new Date("2027-01-12T18:00:00"),
-      });
+    await db.insert(clubSessions).values({
+      clubId: clube.id,
+      bookId: bookIds[0],
+      sessionDate: new Date("2027-01-12T18:00:00"),
+    });
   }
   console.log(
     `clube: #${clube.id} (${clube.created ? "criado" : "já existia"})`,
@@ -170,14 +168,12 @@ async function seed() {
     .from(reviews)
     .where(eq(reviews.bookId, bookIds[0]));
   if (existingReview.length === 0) {
-    await db
-      .insert(reviews)
-      .values({
-        userId: leitor.id,
-        bookId: bookIds[0],
-        rating: 5,
-        text: "Um livro marcante, recomendo a toda a gente.",
-      });
+    await db.insert(reviews).values({
+      userId: leitor.id,
+      bookId: bookIds[0],
+      rating: 5,
+      text: "Um livro marcante, recomendo a toda a gente.",
+    });
     console.log("crítica de exemplo criada");
   } else {
     console.log("crítica de exemplo já existia");

@@ -42,9 +42,7 @@
   "paths": {
     "/api/auth/register": {
       "post": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Regista um novo utilizador",
         "requestBody": {
           "required": true,
@@ -52,11 +50,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name",
-                  "email",
-                  "password"
-                ],
+                "required": ["name", "email", "password"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -90,9 +84,7 @@
     },
     "/api/auth/login": {
       "post": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Faz login e devolve um token JWT",
         "requestBody": {
           "required": true,
@@ -100,10 +92,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -133,9 +122,7 @@
     },
     "/api/auth/google": {
       "get": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Redireciona para o login com Google (OAuth 2.0)",
         "responses": {
           "302": {
@@ -146,9 +133,7 @@
     },
     "/api/auth/google/callback": {
       "get": {
-        "tags": [
-          "Autenticação"
-        ],
+        "tags": ["Autenticação"],
         "summary": "Callback do Google OAuth: troca o code por um token JWT nosso",
         "parameters": [
           {
@@ -176,9 +161,7 @@
     },
     "/api/genres": {
       "get": {
-        "tags": [
-          "Géneros"
-        ],
+        "tags": ["Géneros"],
         "summary": "Lista todos os géneros",
         "responses": {
           "200": {
@@ -207,9 +190,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Géneros"
-        ],
+        "tags": ["Géneros"],
         "summary": "Cria um novo género (apenas admin)",
         "security": [
           {
@@ -222,9 +203,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -273,9 +252,7 @@
     },
     "/api/genres/{id}": {
       "get": {
-        "tags": [
-          "Géneros"
-        ],
+        "tags": ["Géneros"],
         "summary": "Obtém um género pelo id",
         "parameters": [
           {
@@ -318,9 +295,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Géneros"
-        ],
+        "tags": ["Géneros"],
         "summary": "Atualiza um género (apenas admin)",
         "security": [
           {
@@ -344,9 +319,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -396,9 +369,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Géneros"
-        ],
+        "tags": ["Géneros"],
         "summary": "Remove um género (apenas admin)",
         "security": [
           {
@@ -437,9 +408,7 @@
     },
     "/api/books": {
       "get": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Lista livros com paginação, filtros e ordenação",
         "parameters": [
           {
@@ -496,12 +465,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "title",
-                "year",
-                "rating",
-                "newest"
-              ],
+              "enum": ["title", "year", "rating", "newest"],
               "default": "newest"
             }
           }
@@ -605,9 +569,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Cria um novo livro (apenas admin)",
         "security": [
           {
@@ -620,11 +582,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "title",
-                  "isbn",
-                  "authorIds"
-                ],
+                "required": ["title", "isbn", "authorIds"],
                 "properties": {
                   "title": {
                     "type": "string",
@@ -654,18 +612,14 @@
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1
-                    ]
+                    "example": [1]
                   },
                   "genreIds": {
                     "type": "array",
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1
-                    ]
+                    "example": [1]
                   }
                 }
               }
@@ -762,9 +716,7 @@
     },
     "/api/books/search": {
       "get": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Procura livros na Open Library (API externa)",
         "parameters": [
           {
@@ -792,9 +744,7 @@
     },
     "/api/books/import": {
       "post": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Importa um livro da Open Library pelo ISBN, com capa (apenas admin)",
         "security": [
           {
@@ -807,9 +757,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "isbn"
-                ],
+                "required": ["isbn"],
                 "properties": {
                   "isbn": {
                     "type": "string",
@@ -820,9 +768,7 @@
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1
-                    ]
+                    "example": [1]
                   }
                 }
               }
@@ -925,9 +871,7 @@
     },
     "/api/books/{id}": {
       "get": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Obtém um livro pelo id com autores e géneros",
         "parameters": [
           {
@@ -1022,9 +966,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Atualiza um livro (apenas admin)",
         "security": [
           {
@@ -1048,11 +990,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "title",
-                  "isbn",
-                  "authorIds"
-                ],
+                "required": ["title", "isbn", "authorIds"],
                 "properties": {
                   "title": {
                     "type": "string",
@@ -1082,18 +1020,14 @@
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1
-                    ]
+                    "example": [1]
                   },
                   "genreIds": {
                     "type": "array",
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1
-                    ]
+                    "example": [1]
                   }
                 }
               }
@@ -1191,9 +1125,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Livros"
-        ],
+        "tags": ["Livros"],
         "summary": "Remove um livro (apenas admin)",
         "security": [
           {
@@ -1232,9 +1164,7 @@
     },
     "/api/books/{id}/reviews": {
       "get": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Lista as críticas de um livro",
         "parameters": [
           {
@@ -1306,9 +1236,7 @@
     },
     "/api/books/{id}/rating": {
       "get": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Devolve a classificação média de um livro",
         "parameters": [
           {
@@ -1357,9 +1285,7 @@
     },
     "/api/reviews": {
       "post": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Escreve uma crítica para um livro",
         "security": [
           {
@@ -1372,10 +1298,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "bookId",
-                  "rating"
-                ],
+                "required": ["bookId", "rating"],
                 "properties": {
                   "bookId": {
                     "type": "integer",
@@ -1458,9 +1381,7 @@
     },
     "/api/reviews/me": {
       "get": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Lista as minhas críticas",
         "security": [
           {
@@ -1523,9 +1444,7 @@
     },
     "/api/reviews/{id}": {
       "put": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Edita a minha crítica (ou qualquer uma, se for admin)",
         "security": [
           {
@@ -1549,10 +1468,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "bookId",
-                  "rating"
-                ],
+                "required": ["bookId", "rating"],
                 "properties": {
                   "bookId": {
                     "type": "integer",
@@ -1633,9 +1549,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Críticas"
-        ],
+        "tags": ["Críticas"],
         "summary": "Apaga a minha crítica (ou qualquer uma, se for admin)",
         "security": [
           {
@@ -1674,9 +1588,7 @@
     },
     "/api/shelves/me": {
       "get": {
-        "tags": [
-          "Estantes"
-        ],
+        "tags": ["Estantes"],
         "summary": "A minha estante pessoal",
         "security": [
           {
@@ -1689,11 +1601,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": [
-                "quero_ler",
-                "a_ler",
-                "lido"
-              ]
+              "enum": ["quero_ler", "a_ler", "lido"]
             },
             "description": "Filtra por estado"
           }
@@ -1713,9 +1621,7 @@
     },
     "/api/shelves/{bookId}": {
       "put": {
-        "tags": [
-          "Estantes"
-        ],
+        "tags": ["Estantes"],
         "summary": "Marca um livro na minha estante (cria ou atualiza)",
         "security": [
           {
@@ -1738,17 +1644,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "status"
-                ],
+                "required": ["status"],
                 "properties": {
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "quero_ler",
-                      "a_ler",
-                      "lido"
-                    ],
+                    "enum": ["quero_ler", "a_ler", "lido"],
                     "example": "a_ler"
                   }
                 }
@@ -1772,9 +1672,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Estantes"
-        ],
+        "tags": ["Estantes"],
         "summary": "Tira um livro da minha estante",
         "security": [
           {
@@ -1809,9 +1707,7 @@
     },
     "/api/lists": {
       "post": {
-        "tags": [
-          "Listas"
-        ],
+        "tags": ["Listas"],
         "summary": "Cria uma lista personalizada",
         "security": [
           {
@@ -1824,9 +1720,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -1855,9 +1749,7 @@
     },
     "/api/lists/me": {
       "get": {
-        "tags": [
-          "Listas"
-        ],
+        "tags": ["Listas"],
         "summary": "As minhas listas com os respetivos livros",
         "security": [
           {
@@ -1876,9 +1768,7 @@
     },
     "/api/lists/{id}": {
       "delete": {
-        "tags": [
-          "Listas"
-        ],
+        "tags": ["Listas"],
         "summary": "Apaga uma das minhas listas",
         "security": [
           {
@@ -1917,9 +1807,7 @@
     },
     "/api/lists/{id}/books": {
       "put": {
-        "tags": [
-          "Listas"
-        ],
+        "tags": ["Listas"],
         "summary": "Substitui os livros da minha lista",
         "security": [
           {
@@ -1943,19 +1831,14 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "bookIds"
-                ],
+                "required": ["bookIds"],
                 "properties": {
                   "bookIds": {
                     "type": "array",
                     "items": {
                       "type": "integer"
                     },
-                    "example": [
-                      1,
-                      2
-                    ]
+                    "example": [1, 2]
                   }
                 }
               }
@@ -1983,9 +1866,7 @@
     },
     "/api/clubs": {
       "get": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Lista os clubes de leitura com paginação",
         "parameters": [
           {
@@ -2040,9 +1921,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Cria um clube de leitura (o criador fica dono e membro)",
         "security": [
           {
@@ -2055,9 +1934,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -2086,9 +1963,7 @@
     },
     "/api/clubs/{id}": {
       "get": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Detalhes de um clube com membros, livro atual e sessões",
         "parameters": [
           {
@@ -2114,9 +1989,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Atualiza um clube (dono ou admin)",
         "security": [
           {
@@ -2174,9 +2047,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Apaga um clube (dono ou admin)",
         "security": [
           {
@@ -2215,9 +2086,7 @@
     },
     "/api/clubs/{id}/messages": {
       "get": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Histórico do chat do clube (só membros)",
         "security": [
           {
@@ -2256,9 +2125,7 @@
     },
     "/api/clubs/{id}/join": {
       "post": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Entra num clube",
         "security": [
           {
@@ -2297,9 +2164,7 @@
     },
     "/api/clubs/{id}/leave": {
       "post": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Sai de um clube",
         "security": [
           {
@@ -2335,9 +2200,7 @@
     },
     "/api/clubs/{id}/book": {
       "put": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Define o livro em discussão do clube (dono ou admin)",
         "security": [
           {
@@ -2361,9 +2224,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "bookId"
-                ],
+                "required": ["bookId"],
                 "properties": {
                   "bookId": {
                     "type": "integer",
@@ -2395,9 +2256,7 @@
     },
     "/api/clubs/{id}/sessions": {
       "post": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Agenda uma sessão de leitura (dono ou admin)",
         "security": [
           {
@@ -2421,9 +2280,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "sessionDate"
-                ],
+                "required": ["sessionDate"],
                 "properties": {
                   "sessionDate": {
                     "type": "string",
@@ -2460,9 +2317,7 @@
     },
     "/api/clubs/{id}/sessions/{sessionId}": {
       "delete": {
-        "tags": [
-          "Clubes"
-        ],
+        "tags": ["Clubes"],
         "summary": "Apaga uma sessão agendada (dono ou admin)",
         "security": [
           {
@@ -2509,9 +2364,7 @@
     },
     "/api/authors": {
       "get": {
-        "tags": [
-          "Autores"
-        ],
+        "tags": ["Autores"],
         "summary": "Lista todos os autores",
         "responses": {
           "200": {
@@ -2540,9 +2393,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Autores"
-        ],
+        "tags": ["Autores"],
         "summary": "Cria um novo autor (apenas admin)",
         "security": [
           {
@@ -2555,9 +2406,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -2603,9 +2452,7 @@
     },
     "/api/authors/{id}": {
       "get": {
-        "tags": [
-          "Autores"
-        ],
+        "tags": ["Autores"],
         "summary": "Obtém um autor pelo id",
         "parameters": [
           {
@@ -2648,9 +2495,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Autores"
-        ],
+        "tags": ["Autores"],
         "summary": "Atualiza um autor (apenas admin)",
         "security": [
           {
@@ -2674,9 +2519,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -2723,9 +2566,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Autores"
-        ],
+        "tags": ["Autores"],
         "summary": "Remove um autor (apenas admin)",
         "security": [
           {
