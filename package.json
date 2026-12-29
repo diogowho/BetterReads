@@ -10,6 +10,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node src/db/seed.js",
     "docs:export": "node scripts/export-openapi.js",
+    "docs:postman": "node scripts/export-postman.js",
     "format": "prettier --write ."
   },
   "author": "Diogo Castro <hello@diogocastro.net> (https://diogocastro.net)",
