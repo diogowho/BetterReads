@@ -32,7 +32,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Diogo Castro\",\n  \"email\": \"betterreads@diogocastro.net\",\n  \"password\": \"segredo123\"\n}",
+              "raw": "{\n  \"name\": \"Insere o nome\",\n  \"email\": \"Insere o email\",\n  \"password\": \"Insere a password\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -66,7 +66,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"betterreads@diogocastro.net\",\n  \"password\": \"segredo123\"\n}",
+              "raw": "{\n  \"email\": \"Insere o email\",\n  \"password\": \"Insere a password\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -174,7 +174,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"José Saramago\"\n}",
+              "raw": "{\n  \"name\": \"Insere o género\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -246,7 +246,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"José Saramago\"\n}",
+              "raw": "{\n  \"name\": \"Insere o nome que queres alterar\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -383,7 +383,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Ensaio sobre a Cegueira\",\n  \"isbn\": \"9789897160000\",\n  \"publicationYear\": 1995,\n  \"pages\": 352,\n  \"synopsis\": \"\",\n  \"coverUrl\": \"https://capas.exemplo.pt/ensaio.jpg\",\n  \"authorIds\": [\n    1\n  ],\n  \"genreIds\": [\n    1\n  ]\n}",
+              "raw": "{\n  \"title\": \"Nome do livro\",\n  \"isbn\": \"ISBN do livro\",\n  \"publicationYear\": Ano,\n  \"pages\": Páginas,\n  \"synopsis\": \"Sinópse do livro\",\n  \"coverUrl\": \"https://covers.openlibrary.org/b/isbn/códigolivro-tamanho.jpg\",\n  \"authorIds\": [\n    1\n  ],\n  \"genreIds\": [\n    1\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
